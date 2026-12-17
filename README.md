@@ -8,7 +8,8 @@
 
 <br>
 
-<img src="media/award_badge.png" width="600" alt="최우수상 · 한국연구재단 이사장상 · 2026 AUTO RACE CO-SHOW · 팀 FOSCAR">
+🏆 <b>최우수상 (한국연구재단 이사장상)</b><br>
+<sub>2026 AUTO RACE 스케일카 자율주행 경진대회 (CO-SHOW) · 2026.11.19 – 20 광주 김대중컨벤션센터 · 팀 FOSCAR</sub>
 
 <br>
 

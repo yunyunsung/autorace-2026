@@ -1,12 +1,18 @@
 <div align="center">
 
+<img src="media/contest_poster.jpg" width="340" alt="2026 AUTO RACE 스케일카 자율주행 경진대회 포스터">
+
 # AutoRace 2026 · LIMO 스케일카 자율주행
 
 **1/10 스케일카가 방지턱 · 보행자 · 3차선 장애물 · 갈림길 · 라바콘 · 신호등 · 주차 8개 미션을 한 바퀴에 통과하기까지**
 
-<sub>2026 AUTO RACE 스케일카 자율주행 경진대회 (CO-SHOW) · 2026.11.19 – 20 광주 김대중컨벤션센터 · 팀 FOSCAR · <b>최우수상 (한국연구재단 이사장상)</b></sub>
-
 <br>
+
+<img src="https://img.shields.io/badge/%F0%9F%8F%86%20%EC%B5%9C%EC%9A%B0%EC%88%98%EC%83%81-%ED%95%9C%EA%B5%AD%EC%97%B0%EA%B5%AC%EC%9E%AC%EB%8B%A8%20%EC%9D%B4%EC%82%AC%EC%9E%A5%EC%83%81-E3B341?style=for-the-badge&labelColor=8A5A00" height="36" alt="최우수상 · 한국연구재단 이사장상">
+
+<sub>2026 AUTO RACE 스케일카 자율주행 경진대회 (CO-SHOW) · 2026.11.19 – 20 광주 김대중컨벤션센터 · 팀 FOSCAR</sub>
+
+<br><br>
 
 <img src="https://img.shields.io/badge/ROS2-Humble-5B4BDB?style=for-the-badge&logo=ros&logoColor=white&labelColor=1F1A3A" height="22" alt="ROS2">
 <img src="https://img.shields.io/badge/LIMO_Pro-Jetson_Orin_Nano-7E52D6?style=for-the-badge&logo=nvidia&logoColor=white&labelColor=1F1A3A" height="22" alt="Jetson">
@@ -45,13 +51,11 @@
 ## 개요
 
 <table>
-  <tr>
-    <td width="250" rowspan="5" align="center"><img src="media/contest_poster.jpg" width="230" alt="2026 AUTO RACE 포스터"></td>
-    <td width="80"><b>과제</b></td><td>10m × 6m 트랙을 시계방향으로 한 바퀴 돌며 미션 8개를 순서대로 수행 (제한 10분, 미션마다 15초 안에 진입·출발)</td></tr>
+  <tr><td width="90"><b>과제</b></td><td>10m × 6m 트랙을 시계방향으로 한 바퀴 돌며 미션 8개를 순서대로 수행 (제한 10분, 미션마다 15초 안에 진입·출발)</td></tr>
   <tr><td><b>차량</b></td><td>WeGo LIMO Pro (Jetson Orin Nano, Dabai DC1 카메라 1280×720, YDLidar 2D 라이다, IMU, Ackermann 조향)</td></tr>
   <tr><td><b>스택</b></td><td>ROS 2 Humble · C++17 패키지 20여 개 · HybridNets 멀티태스크(차선·주행가능영역·흰 가로선·표지판/신호등 검출) · TensorRT FP16 · Pure Pursuit</td></tr>
-  <tr><td><b>결과</b></td><td><b>최우수상 (한국연구재단 이사장상)</b></td></tr>
-  <tr><td><b>내 역할</b></td><td><b>3차선 장애물 회피</b> · <b>차선 주행 조향</b> · <b>카메라·라이다 캘리브레이션</b> · <b>TensorRT FP16 배포</b><br>갈림길 A/B 판정 뒤 진입 경로 · 인지 모델 데이터셋 작업</td></tr>
+  <tr><td><b>결과</b></td><td>🏆 <b>최우수상 (한국연구재단 이사장상)</b></td></tr>
+  <tr><td><b>내 역할</b></td><td><b>3차선 장애물 회피</b> · <b>차선 주행 조향</b> · <b>카메라·라이다 캘리브레이션</b> · <b>TensorRT FP16 배포·모델 선정</b> · <b>조명에 강건한 인지 데이터</b><br>갈림길 A/B 판정 뒤 진입 경로</td></tr>
 </table>
 
 팀원 넷이 차 한 대를 나눠 쓰며 거의 모든 기능을 같이 만들었습니다. 아래 "내 파트"는 제가 중심에 있던 일이고, 대부분 팀원과 함께 실차에서 맞췄습니다.
@@ -107,16 +111,45 @@
 - 라이다는 상자를 여러 자리에 세워 BEV 바닥선과 비교해 맞췄습니다(상자 4곳 RMS 1.05cm, 최대 1.9cm).
 - 보정값은 `ar_bringup/config/vehicle.yaml` 한 곳에 모아 차선·주차·정지선·시작선 노드가 같은 값을 쓰게 했습니다.
 
-### 핵심 4. TensorRT FP16 배포 → [docs/07](docs/07-tensorrt.md)
+### 핵심 4. TensorRT FP16 최적화와 모델 선정 → [docs/07](docs/07-tensorrt.md)
 
-- 인지 모델을 `.pt → ONNX → TensorRT FP16 엔진`으로 바꾸는 도구와 엔진 입출력 형식을 맞췄습니다. HybridNets·YOLOP·TwinLiteNet 계열 모델을 설정 한 줄로 갈아 끼울 수 있습니다.
-- 인지 노드를 Python에서 C++ TensorRT + CUDA 전처리·후처리로 옮겨 27.0 fps에서 29.1 fps(카메라 29.9 fps)가 됐습니다. 추론 외 단계는 합쳐 1.6ms입니다.
-- FP16 엔진이 원래 모델과 같은지 매번 확인했습니다. 최종 모델 v6는 `.pt` 대비 마스크 1−IoU 최대 0.0044(기준 0.005), 표지판 분류기 엔진은 ONNX 대비 확률 차 최대 0.0006입니다.
+<div align="center">
+<img src="media/model_compare_fp16.jpg" width="820" alt="차선 인지 모델 4종을 TensorRT FP16 으로 바꿔 Jetson 에서 잰 정확도와 속도">
+<br><sub>차선 인지 후보 4종을 TensorRT FP16으로 바꿔 Jetson Orin Nano(15W, 실시간 카메라)에서 잰 결과. 정확도는 test 542장의 DA / 차선 IoU입니다.</sub>
+</div>
+
+- **모델 선정**: 후보 4종(YOLOPv2, HybridNets, TwinLiteNet+, YOLOP)을 모두 FP16 엔진으로 바꿔 같은 test 542장과 같은 차에서 비교했습니다.
+  YOLOPv2가 DA IoU 0.9481, 20.3 fps로 가장 높았지만 HybridNets와 차이는 DA 0.0005, 차선 0.004에 불과했습니다.
+  HybridNets는 같은 네트워크에 **검출 머리(바운딩박스)** 가 있어 표지판·신호등까지 한 번에 볼 수 있어 최종 채택했고, 멀티태스크 모델(차선·주행가능영역·흰 가로선·검출 12종)로 키웠습니다.
+- **FP16 변환 검증**: 네 모델 모두 PyTorch 대비 전체 IoU 차이가 최대 0.0001이었습니다. 최종 모델 v6는 `.pt` 대비 마스크 1−IoU 최대 0.0044(기준 0.005), 표지판 분류기 엔진은 ONNX 대비 확률 차 최대 0.0006입니다.
+- **C++ 노드**: 인지 노드를 Python에서 C++ TensorRT + CUDA 전처리·후처리로 옮겨 27.0 fps에서 29.1 fps(카메라 29.9 fps)가 됐습니다. 추론 외 단계는 합쳐 1.6ms입니다.
+- `.pt → ONNX → FP16 엔진` 도구와 엔진 입출력 형식을 맞춰, 모델을 설정 한 줄로 바꿔 끼울 수 있게 했습니다. 시험주행 날(11-18) 하루에 v4 → v5 → v6로 바꿀 수 있었던 이유입니다.
+
+### 핵심 5. 조명에 강건한 인지 데이터 → [docs/03](docs/03-perception.md#조명에-강건한-인지)
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="media/light_test.gif" height="260" alt="LED 조명을 비추며 차량 카메라 데이터를 모으는 장면"></td>
+    <td align="center"><img src="media/lighting_failure_grid.jpg" height="260" alt="빨간 조명과 어두운 조명에서 주행가능영역이 사라지는 프레임"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>조명 데이터 수집</b>: 빨강·파랑 LED를 직접 비추며 주행</sub></td>
+    <td align="center"><sub><b>조명 시험에서 본 실패</b>: 빨간 조명(redout)·어두운 조명(darkout)에서 DA(초록)가 사라지는 프레임</sub></td>
+  </tr>
+</table>
+</div>
+
+대회장은 보라·파랑 LED 벽, 광고 모니터, 바닥 반사 때문에 연습장과 색이 전혀 달랐습니다. 조명이 바뀌면 모델이 주행가능영역을 통째로 놓치는 프레임이 생겼고(오른쪽 그림), 차선 주행은 경로를 잃으면 멈춥니다.
+
+- **수집**: LED 조명을 차에 직접 비추며 빨간 조명·어두운 조명·색이 섞인 조명에서 주행 데이터를 모았고, 시험주행 날에는 대회장 bag을 녹화했습니다.
+- **증강**: 색상·채도·밝기(HSV) 흔들기, 과노출, 조명 번짐, 바닥 반사 띠, 모션 블러에 더해, 대회장 사진을 색 견본으로 바닥과 배경의 색 분포를 따로 옮기는 **대회장 조명 증강**을 썼습니다.
+  증강 시안 v3에서 대회장 사진과의 거리(특징 공간 FD)가 원본 224에서 86으로 줄었습니다(대회장 사진끼리 37).
+- **검증**: 시험셋 점수만 보지 않고 대회장 bag 전체 프레임에 돌려 DA가 한 프레임이라도 통째로 꺼지면 탈락시켰습니다. 최종 v6는 11-18 대회장 bag 11개를 모두 통과했습니다.
 
 ### 그 외
 
 - **갈림길 진입**: 3차선 구간에서 확정한 방향으로 섬을 지난 뒤, 합류 코너를 코너 보조로 돌아 라바콘 입구 가운데로 넣었습니다. → [docs/05](docs/05-three-lane.md#갈림길)
-- **인지 데이터셋**: HybridNets 멀티태스크 모델 파인튜닝용 데이터 수집과 라벨 작업을 함께 했습니다. → [docs/03](docs/03-perception.md)
 
 ## 시스템 한눈에
 
@@ -159,11 +192,11 @@ flowchart LR
 |---|---|
 | [01 대회 개요](docs/01-competition.md) | 미션 8개, 배점, 규칙, 트랙 |
 | [02 아키텍처](docs/02-system-architecture.md) | 노드 구성, 미션 매니저, 명령 선택, 패키지 규칙 |
-| [03 인지](docs/03-perception.md) | HybridNets 멀티태스크, 모델 버전, 표지판 분류기, 데이터셋 |
+| [03 인지](docs/03-perception.md) | HybridNets 멀티태스크, 조명에 강건한 인지(수집·증강·검증), 모델 버전, 표지판 분류기 |
 | [04 차선 주행](docs/04-lane-driving.md) | BEV 경로, Pure Pursuit, 코너 래치·보조, 곡선별 튜닝 |
 | [05 3차선 장애물 회피](docs/05-three-lane.md) | 차선 추적, 통과점 경로, 잠금, 갈림길 |
 | [06 캘리브레이션](docs/06-calibration.md) | 카메라 내부·외부, 라이다 정합, 재측정 방법 |
-| [07 TensorRT](docs/07-tensorrt.md) | 엔진 만들기, C++ 추론, 검증 |
+| [07 TensorRT](docs/07-tensorrt.md) | 후보 4종 FP16 비교와 모델 선정, 엔진 만들기, C++ 추론, 검증 |
 | [08 다른 미션](docs/08-other-missions.md) | 방지턱, 서행, 보행자, 라바콘, 신호등, 주차 |
 | [09 하드웨어·환경](docs/09-hardware-and-dev-env.md) | 차량, 실행 명령, 녹화, bag 시각화 |
 | [10 시행착오](docs/10-lessons-learned.md) | 실차 기록으로 다시 본 실패와 수정 |

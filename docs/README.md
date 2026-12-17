@@ -8,11 +8,11 @@
 |---|---|---|
 | 1 | [01-competition.md](01-competition.md) | 대회 규정, 미션 8개, 트랙, 어려웠던 점 |
 | 2 | [02-system-architecture.md](02-system-architecture.md) | 노드 구성, GPS 없이 미션 구간 정하기, 명령 선택과 이어받기, 패키지 규칙 |
-| 3 | [03-perception.md](03-perception.md) | HybridNets 멀티태스크, 모델 버전, 표지판 분류기 |
+| 3 | [03-perception.md](03-perception.md) | HybridNets 멀티태스크, 모델 버전, **조명에 강건한 인지(수집·증강·검증)**, 표지판 분류기 |
 | 4 | [04-lane-driving.md](04-lane-driving.md) | BEV 경로, Pure Pursuit, 카메라가 못 보는 코너, 곡선별 튜닝 |
 | 5 | [05-three-lane.md](05-three-lane.md) | 3차선 차선 추적, 통과점 경로, 잠금, 갈림길 |
 | 6 | [06-calibration.md](06-calibration.md) | 카메라 내부·외부, pitch, 라이다 정합, 재측정 방법 |
-| 7 | [07-tensorrt.md](07-tensorrt.md) | 엔진 만들기, C++ 추론, 검증 |
+| 7 | [07-tensorrt.md](07-tensorrt.md) | **후보 4종 FP16 비교와 모델 선정**, 엔진 만들기, C++ 추론, 검증 |
 | 8 | [08-other-missions.md](08-other-missions.md) | 방지턱, 서행, 보행자, 라바콘, 신호등, 주차 |
 | 9 | [09-hardware-and-dev-env.md](09-hardware-and-dev-env.md) | 차량, 실차 명령, 녹화와 분석 도구 |
 | 10 | [10-lessons-learned.md](10-lessons-learned.md) | **실차 기록으로 다시 본 실패와 수정** |

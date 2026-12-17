@@ -19,6 +19,7 @@
 | `media/bag_*.gif` | 11-18 연습 주행 rosbag `arall_1118_135742` 를 `tools/portfolio_viz` 로 다시 그림 | DA·차선 마스크만 HybridNets v6 오프라인 추론 |
 | `media/race_*.gif` | 대회 중계 화면 녹화 (2026-11-20) | 트랙 부분만 잘라 GIF 로 |
 | `media/contest_poster.jpg` | 대회 포스터 | |
+| `media/light_test.gif`, `media/lighting_failure_grid.jpg`, `media/model_compare_fp16.jpg` | 조명 데이터 수집 영상, 조명 시험 결과, 모델 4종 FP16 비교 (직접 촬영·측정) | 영상은 차량과 조명만 보이게 잘라 GIF 로 |
 | `tools/portfolio_viz/lap_renderer/` | 동아리 발표(11-21)용으로 만든 bag 시각화 스크립트 | `make_video.sh` 의 메시지 폴더 기본값만 이 저장소에 맞춤 |
 
 `5edef2d` 는 `F1mode` 브랜치에서 가장 늦게 수정된 커밋이고, 본선은 이 브랜치로 달렸습니다.

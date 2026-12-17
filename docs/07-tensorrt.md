@@ -48,7 +48,7 @@ Jetson Orin Nano 한 대에서 카메라 29.9 fps를 놓치지 않고 인지 모
 | 출력 (멀티태스크만) | `sl_prob` | 흰 가로선 확률 |
 | 출력 (멀티태스크만) | `det_boxes`, `det_scores` | 1×46035×4 디코딩된 xyxy, 1×46035×12 클래스 확률 |
 
-이 형식 하나로 TwinLiteNet, YOLOP, YOLOPv2, HybridNets, HybridNets 멀티태스크 v2~v6을 설정 `model:` 한 줄로 바꿔 끼웠습니다.
+이 형식 하나로 TwinLiteNet, YOLOP, YOLOPv2, HybridNets, HybridNets 멀티태스크 v2\~v6을 설정 `model:` 한 줄로 바꿔 끼웠습니다.
 
 **ONNX로 옮길 때 고친 것**
 

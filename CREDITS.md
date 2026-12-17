@@ -1,6 +1,6 @@
 # CREDITS
 
-이 저장소는 **2026 AUTO RACE 스케일카 자율주행 경진대회**(CO-SHOW, 2026-11-19 ~ 20, 광주 김대중컨벤션센터)에서
+이 저장소는 **2026 AUTO RACE 스케일카 자율주행 경진대회**(CO-SHOW, 2026-11-19 \~ 20, 광주 김대중컨벤션센터)에서
 최우수상(한국연구재단 이사장상)을 받은 팀 FOSCAR의 작업을, 팀원 최윤성이 개인 포트폴리오와 인수인계 목적으로 다시 정리한 것입니다.
 
 ## 원본 저장소
@@ -15,9 +15,10 @@
 | `src/`, `tools/`, `tests/`, `drafts_missions/`, `.gitignore` | 팀 저장소 `F1mode` 브랜치 `5edef2d` (2026-11-19 23:12) | 수정 없는 스냅샷 |
 | `docs/` 의 팀 자료 (규정집, 도면, `superpowers/`, `debate/`, `parking/` 등) | 같은 커밋 | 그대로 |
 | `docs/team-readme.md` | 같은 커밋의 `README.md` | 자리를 옮기고 상대 링크만 맞춤 |
-| `docs/01-*.md` ~ `docs/11-*.md`, `docs/README.md`, `README.md` | 이 저장소에서 새로 작성 | 코드·설정 주석·커밋 기록을 재구성 |
+| `docs/01-*.md` \~ `docs/11-*.md`, `docs/README.md`, `README.md` | 이 저장소에서 새로 작성 | 코드·설정 주석·커밋 기록을 재구성 |
 | `media/bag_*.gif` | 11-18 연습 주행 rosbag `arall_1118_135742` 를 `tools/portfolio_viz` 로 다시 그림 | DA·차선 마스크만 HybridNets v6 오프라인 추론 |
 | `media/race_*.gif` | 대회 중계 화면 녹화 (2026-11-20) | 트랙 부분만 잘라 GIF 로 |
+| `media/run_*.gif` | 대회장 현장 촬영 주행 영상 | 사람 얼굴이 안 나오게 트랙 부분만 잘라 GIF 로 (실제 속도) |
 | `media/contest_poster.jpg` | 대회 포스터 | |
 | `media/light_test.gif`, `media/lighting_failure_grid.jpg`, `media/model_compare_fp16.jpg` | 조명 데이터 수집 영상, 조명 시험 결과, 모델 4종 FP16 비교 (직접 촬영·측정) | 영상은 차량과 조명만 보이게 잘라 GIF 로 |
 | `tools/portfolio_viz/lap_renderer/` | 동아리 발표(11-21)용으로 만든 bag 시각화 스크립트 | `make_video.sh` 의 메시지 폴더 기본값만 이 저장소에 맞춤 |

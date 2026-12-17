@@ -8,11 +8,9 @@
 
 <br>
 
-<img src="https://img.shields.io/badge/%F0%9F%8F%86%20%EC%B5%9C%EC%9A%B0%EC%88%98%EC%83%81-%ED%95%9C%EA%B5%AD%EC%97%B0%EA%B5%AC%EC%9E%AC%EB%8B%A8%20%EC%9D%B4%EC%82%AC%EC%9E%A5%EC%83%81-E3B341?style=for-the-badge&labelColor=8A5A00" height="36" alt="최우수상 · 한국연구재단 이사장상">
+<img src="media/award_badge.png" width="600" alt="최우수상 · 한국연구재단 이사장상 · 2026 AUTO RACE CO-SHOW · 팀 FOSCAR">
 
-<sub>2026 AUTO RACE 스케일카 자율주행 경진대회 (CO-SHOW) · 2026.11.19 – 20 광주 김대중컨벤션센터 · 팀 FOSCAR</sub>
-
-<br><br>
+<br>
 
 <img src="https://img.shields.io/badge/ROS2-Humble-5B4BDB?style=for-the-badge&logo=ros&logoColor=white&labelColor=1F1A3A" height="22" alt="ROS2">
 <img src="https://img.shields.io/badge/LIMO_Pro-Jetson_Orin_Nano-7E52D6?style=for-the-badge&logo=nvidia&logoColor=white&labelColor=1F1A3A" height="22" alt="Jetson">
@@ -33,6 +31,21 @@
 
 </div>
 
+### 실제 주행 (대회장 현장 촬영)
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="media/run_three_lane_fork.gif" height="360" alt="현장 촬영: 3차선 정차 LIMO 회피 후 갈림길 A 진입"></td>
+    <td align="center"><img src="media/run_cones.gif" height="360" alt="현장 촬영: 라바콘 협로 통과"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>3차선 정차 LIMO 회피 → 갈림길 A(위쪽 길) 진입</b></sub></td>
+    <td align="center"><sub><b>라바콘 협로</b></sub></td>
+  </tr>
+</table>
+</div>
+
 ### 본선 주행 (2026-11-20, 중계 화면)
 
 <div align="center">
@@ -42,7 +55,7 @@
     <td align="center"><img src="media/race_cones.gif" height="200" alt="본선 라바콘 구간"></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>3차선 정차 LIMO 회피 → 갈림길 A(위쪽 길) 진입</b>, 1.5배속</sub></td>
+    <td align="center"><sub><b>3차선 정차 LIMO 회피 → 갈림길 A(위쪽 길) 진입</b></sub></td>
     <td align="center"><sub><b>라바콘 협로</b></sub></td>
   </tr>
 </table>
@@ -76,7 +89,7 @@
   닿는 길이, 곡률 초과, 여유 부족을 비용으로 매겨 가장 싼 경로를 고릅니다.
 - **차선 위치는 칼만 필터로 추적합니다.** 카메라 BEV는 3차선을 한 번에 다 못 봅니다(0.6m 앞에서 폭 ±0.15m).
   그래서 DA·차선 마스크 점을 "0.52m 간격 평행선 묶음"에 한 번에 맞추고, 그 결과를 불확실도에 맞춰 반영합니다.
-  고정 비율 보정은 첫 장이 25~30° 틀리자 4초 넘게 못 고쳐 차가 차선 밖으로 나갔고(so_1113_230258), 칼만 필터는 0.3~0.5초 안에 고칩니다.
+  고정 비율 보정은 첫 장이 25\~30° 틀리자 4초 넘게 못 고쳐 차가 차선 밖으로 나갔고(so_1113_230258), 칼만 필터는 0.3\~0.5초 안에 고칩니다.
 - **갈림길 판정 결과로 경로를 다시 짭니다.** 표지판 분류기(팀원 작업)의 A/B 결과를 프레임 수로 세어 먼저 6표가 된 쪽으로 확정합니다.
   확정되면 섬(가상 장애물)을 반대쪽 차로까지 넓혀 앞의 LIMO 회피도 그 차로로 끝나게 합니다.
 - 폐루프 시뮬레이션(무작위 배치 40개 × 시작 자세 9가지)에서 통과 93%, 정지 0, 도로 이탈 0이었습니다(`test_pass_planner` 기록, 실차 검증과는 별개).
@@ -91,7 +104,7 @@
 
 - **경로**: 주행가능영역(DA) 마스크를 바닥 좌표로 펴고, 전방 띠마다 무게중심을 찍어 2차식으로 맞춥니다. 띠가 모자라면 차 앞 고리 안 무게중심으로 갑니다.
 - **조향**: Pure Pursuit(Ld 1.25m, 곡률 = 2.75·2y/Ld²)에 IMU 요레이트 감쇠를 더했습니다. 영상 지연은 odom으로 보상합니다.
-- **카메라가 못 보는 코너**: 카메라가 낮아 반경 0.5~0.6m 코너에서는 차선이 화면 밖으로 빠져 경로가 실제보다 완만하게 나옵니다.
+- **카메라가 못 보는 코너**: 카메라가 낮아 반경 0.5\~0.6m 코너에서는 차선이 화면 밖으로 빠져 경로가 실제보다 완만하게 나옵니다.
   그래서 코너 래치(우회전이 이어지면 최소 반경 유지), 코너 보조("어디서부터"는 거리, "언제 시작"은 경로, "언제 끝"은 IMU 방향),
   보행자 정지선 → 3차선 진입 코너의 odom·IMU 회전을 붙였습니다.
 - **곡선별 값**: 곡선 구간을 출발선부터의 거리로 정하고 구간마다 속도·조향 배율을 따로 둡니다. 첫 곡선은 조향 배율 1.4에서 바깥 노란 선을 밟고(차선 중심에서 +0.26m),
@@ -180,8 +193,8 @@ flowchart LR
 | | 무슨 일이 있었나 |
 |---|---|
 | 잠기는 FSM | 차선 변경 중 목표 차선이 막히면 속도 0으로 멈춰 15초 규정에 걸림 → 경로 계획으로 교체 |
-| 첫 장을 믿은 추적 | 첫 프레임이 25~30° 틀리자 고정 비율 보정이 4초 넘게 못 고침 → 칼만 필터 |
-| 가까운 굵은 선 | 3차선 입구의 굵은 노란 선이 픽셀 수로 진짜 점선을 이겨 축이 18~40° 틀어짐 → 바닥 길이로 세기 |
+| 첫 장을 믿은 추적 | 첫 프레임이 25\~30° 틀리자 고정 비율 보정이 4초 넘게 못 고침 → 칼만 필터 |
+| 가까운 굵은 선 | 3차선 입구의 굵은 노란 선이 픽셀 수로 진짜 점선을 이겨 축이 18\~40° 틀어짐 → 바닥 길이로 세기 |
 | 한 거리로 맞춘 pitch | 스티커 한 거리로 정한 4.4°는 pitch·높이가 구분 안 된 값 → 여러 근거가 맞는 6.5° |
 | 카메라가 못 보는 코너 | 코너 안에서 차선이 화면 밖으로 빠져 경로가 직진으로 나옴 → 거리·경로·IMU로 나눈 코너 보조 |
 | 넘겨받는 순간 | 미션 노드가 끝나는 순간 뒤에서 계산하던 차선 명령이 넘어가 조향 +0.5 → −0.4 → 이어받기 규칙 |
@@ -200,7 +213,7 @@ flowchart LR
 | [08 다른 미션](docs/08-other-missions.md) | 방지턱, 서행, 보행자, 라바콘, 신호등, 주차 |
 | [09 하드웨어·환경](docs/09-hardware-and-dev-env.md) | 차량, 실행 명령, 녹화, bag 시각화 |
 | [10 시행착오](docs/10-lessons-learned.md) | 실차 기록으로 다시 본 실패와 수정 |
-| [11 타임라인](docs/11-timeline.md) | 11-04 ~ 11-20 날짜별 진행 |
+| [11 타임라인](docs/11-timeline.md) | 11-04 \~ 11-20 날짜별 진행 |
 
 ## 저장소 구성
 

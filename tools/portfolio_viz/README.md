@@ -11,6 +11,7 @@ README·문서의 `media/bag_*.gif` 를 만드는 스크립트입니다. 대회 
 | `lap_renderer/three_lane_view.py` | 3차선 고정 Frenet 지도: race.log 의 `[PATH]` 통과점과 라이다를 노드와 같은 좌표로 다시 그림 |
 | `focus.py` | 문서 주제별 화면: `hero`(한 바퀴), `three_lane`, `lane`(Pure Pursuit), `calib`(카메라·라이다) |
 | `make_gifs.sh` | `focus.py` 프레임 → GIF (팔레트 128색) |
+| `award_badge.py` | README 맨 위 수상 배지 `media/award_badge.png` |
 
 ## 만들기
 

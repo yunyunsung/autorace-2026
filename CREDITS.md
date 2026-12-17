@@ -12,7 +12,7 @@
 
 | 경로 | 출처 | 비고 |
 |---|---|---|
-| `src/`, `tools/`, `tests/`, `drafts_missions/`, `.gitignore` | 팀 저장소 `F1mode` 브랜치 `5edef2d` (2026-11-19 23:12) | 수정 없는 스냅샷 |
+| `src/`, `tools/`, `tests/`, `drafts_missions/`, `.gitignore` | 팀 저장소 `F1mode` 브랜치 `5edef2d` (2026-11-19 23:12) | 수정 없는 스냅샷. 단 `src/*/package.xml` 의 maintainer 개인 메일만 `maintainer@example.com` 으로 가림 |
 | `docs/` 의 팀 자료 (규정집, 도면, `superpowers/`, `debate/`, `parking/` 등) | 같은 커밋 | 그대로 |
 | `docs/team-readme.md` | 같은 커밋의 `README.md` | 자리를 옮기고 상대 링크만 맞춤 |
 | `docs/01-*.md` \~ `docs/11-*.md`, `docs/README.md`, `README.md` | 이 저장소에서 새로 작성 | 코드·설정 주석·커밋 기록을 재구성 |

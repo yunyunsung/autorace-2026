@@ -1,0 +1,15 @@
+# M1 정지선 노드 설정: ar_pedestrian 의 pedestrian_node 를 이름 traffic_light_stop 으로 띄울 때
+# ar_pedestrian/config/pedestrian.yaml(M3) 값 위에 덮어쓰는 것만 적는다. 정지 위치·카메라·선 묶기는 M3 와 같다.
+# 읽는 곳: ar_bringup/launch/autorace.launch.py, ar_traffic_light/launch/lane_tl_test.launch.py
+traffic_light_stop:
+  ros__parameters:
+    mission_id: 1
+    mission_name: "traffic_light"        # 출력 /ar/speed_limit/traffic_light, /ar/mission/traffic_light/done
+    go_topic: "/traffic_light/go"        # 완전정지 뒤 이게 true 여야 출발 (ar_traffic_light 판정)
+    pass_on_go: true                     # 11-19 (사용자 요청): 초록불이면 정지선까지 서행은 평소대로 하고, 선에서 서지 않고 바로 달린다. 전에는 초록 → 빨강에 대비해 늘 한 번 섰다.
+                                         #   정지선 자리에서 빨강·노랑이면(GO 아님) 평소처럼 선다. false 면 전처럼 늘 완전정지 뒤 출발
+    wait_time: 0.0                       # 완전정지(stop_hold 0.3 s)만 확인되면 초록에 바로 출발 (규정: 녹색 후 15초 안)
+    stop_line_s: 25.74                   # 순서표 사전값: M1 정지선 (missions.yaml 과 같은 실차 odom 기준, 실측 평균. 도면 27.00). 짝 선을 못 봤을 때만 씀
+    prior_stop: true                     # 11-18: 정지선을 못 봐도 위 사전값 자리에서 선다 (대회장: 라바콘 뒤 인지가 끊겨 선도 안 보임).
+                                         #   그 뒤는 평소와 같다: 완전정지 → 신호등 GO 면 출발
+    test_blind_s: -1.0                   # 시험용: 진행 거리가 이 값 이상이면 선 마스크를 안 본다 (음수 = 끔)

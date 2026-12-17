@@ -1,0 +1,19 @@
+# ar_lidar 설정. 실행 중 변경: ros2 param set /lidar_points <이름> <값> (장착값은 rqt_reconfigure 슬라이더도 된다)
+/**:
+  ros__parameters:
+    scan_topic: "/scan"                     # 입력: sensor_msgs/LaserScan (ydlidar, laser_link)
+    points_topic: "/ar/lidar/points_base"   # 출력: sensor_msgs/PointCloud2 (x, y, z=0, range)
+    frame_id: "base_link"                   # ar_lane_planner BEV 와 같은 좌표 (뒷바퀴 축 중앙, x 전방, y 왼쪽)
+
+    # ── 라이다 장착 (2026-11-10 카메라 BEV 정합, lidar_camera_calib) ──
+    # 기준 BEV: cam_pitch_deg 4.4, cam_x 0.255. 상자 4곳 정합 오차 RMS 1.05cm, 최대 1.9cm
+    # 2026-11-14 카메라 pitch 를 6.5 로 바꿈 → 6.5 BEV 와의 정합은 아직 다시 확인하지 않았다
+    # 카메라 BEV 값(ar_bringup/config/vehicle.yaml cam_*)을 바꾸면 정합을 다시 확인한다
+    # TODO(#28·#29) 실차 주행 후 튜닝해야 한다 (lidar_y·lidar_yaw_deg 는 옛 4.4 BEV 기준).
+    #   ar_parking/config/parking.yaml(M4 앞 막힘)에도 같은 값이 있으니 고칠 때 두 곳 다 고친다.
+    lidar_x: 0.198          # 뒷바퀴 축 중앙 → 라이다 회전축 [m]
+    lidar_y: 0.0            # [m], 왼쪽 +
+    lidar_yaw_deg: -2.0     # [deg], CCW +
+
+    range_min: 0.05         # [m] 이보다 가까운 점은 버린다
+    range_max: 3.0          # [m] 이보다 먼 점은 버린다

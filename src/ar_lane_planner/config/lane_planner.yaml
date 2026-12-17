@@ -1,0 +1,46 @@
+# ar_lane_planner 설정. 실행 중 변경: ros2 param set /lane_planner <이름> <값> (cam_*·bev_* 를 바꾸면 BEV 자동 재생성)
+/**:
+  ros__parameters:
+    # ── 토픽 ──
+    da_topic: "/ar/lane/da_mask"                  # 입력: 주행 가능 영역 마스크 (mono8, ar_lane_perception)
+    camera_info_topic: "/camera/color/camera_info"
+    odom_topic: "/odom"                           # 입력: 직전 경로 예측을 차 이동만큼 보정 (옛 Python 과 같음)
+    # TODO(#28·#16) 예측 보정이 /odom 방향을 쓴다 (추종 노드는 IMU). IMU 로 맞출지는 실차 주행 후 bag 으로 확인해 정한다.
+    use_odom: true                                # false 면 직전 경로를 그대로 예측에 씀 (곡선에서 감점·고리 폴백이 늘어난다)
+    path_topic: "/ar/lane/path"                   # 출력: ar_msgs/LanePath
+    bev_topic: "/ar/lane/bev"                     # 출력: ar_msgs/BevGrid (화면 확인용, 한 번 보내고 유지)
+    mask_thr: 127                                 # 이 값보다 큰 픽셀을 da 로 본다
+
+    # ── 카메라 장착값·pitch: ar_bringup/config/vehicle.yaml (모든 노드 공통, #28). 여기 적지 않는다 ──
+    lane_width: 0.52        # 차로 폭 [m]. 도면값 (DXF 선 중심 간격 500+20). 규정 0.55 아님, bag 측정과 일치
+
+    # ── BEV 격자 (base_link, 뒷바퀴 축 원점) ──
+    bev_x_min: 0.10
+    bev_x_max: 1.40
+    bev_y_half: 0.70
+    bev_res: 0.01           # [m/칸]
+
+    # ── 띠 무게중심 경로 ──
+    band_n: 8               # 띠 개수 (잘라낸 뒤 bev_x_max 까지 전체를 나눔, 띠 하나 약 9cm)
+    band_crop: 0.10         # 카메라가 보기 시작하는 거리에서 이만큼 더 버림 [m] (화면 맨 아래 왜곡)
+    band_min: 3             # 유효 띠가 이보다 적으면 고리 폴백
+    band_min_fill: 0.15     # 띠 안 da 픽셀이 (띠 행 수 × 차로 폭)의 이 비율 미만이면 그 띠는 버림
+    comp_min_area: 0.01     # 이보다 작은 da 덩어리는 잡음 [m²]
+    fit_tol: 0.03           # 스무딩 곡선에서 이만큼 [m] 넘게 벗어난 점 하나는 뺀다
+    width_alpha: 0.2        # 차로 폭 추정 이동평균 비율
+    jump_max: 0.12          # 근거가 약한데 직전 경로와 이만큼 [m] 넘게 다르면 신뢰도 × 0.3
+    conf_pred_min: 0.3      # 이 신뢰도 이상인 결과만 다음 프레임 예측에 쓴다
+    conf_strong: 0.8        # 이 이상이면 직전과 달라도 감점 안 함 (회복 막힘 방지)
+
+    # ── 고리 폴백 (띠 점이 모자랄 때) ──
+    conf_ring: 0.35         # 고리 폴백 경로의 신뢰도
+    ring_below: 0.2         # 띠 방식 신뢰도가 이보다 낮을 때만 고리 폴백
+    ring_r0: 0.40           # 고리 안쪽 반경 [m]
+    ring_dr: 0.35           # 고리 두께 [m]
+    ring_min_area: 0.02     # 고리 안 da 가 이보다 작으면 경로 없음 [m²]
+    ring_touch: 0.08        # da 덩어리가 보이기 시작하는 거리 + 이 값 안까지 이어져야 내 차로로 본다 [m]
+
+    # ── 출력 경로 ──
+    path_x_min: 0.05        # 경로 점 전방 범위 [m] (follower 의 Ld 는 path_x_max 보다 짧아야 의미가 있다)
+    path_x_max: 1.30
+    path_step: 0.05

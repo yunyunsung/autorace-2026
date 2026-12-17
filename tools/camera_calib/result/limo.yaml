@@ -1,0 +1,13 @@
+# calib_tool 2026-11-05 체커보드 13x9 0.04m, 학습 0.384px, 검증 0.443px
+image_width: 1280
+image_height: 720
+camera_name: limo
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [915.5676604376551, 0.0, 640.740180963267, 0.0, 915.886717746674, 304.9204190392459, 0.0, 0.0, 1.0]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.12412820056754428, -0.20032223539401411, -0.006012395226057269, -0.0029489188463282003, -0.005925371395923599]

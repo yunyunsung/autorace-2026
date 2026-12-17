@@ -1,0 +1,6 @@
+# test_autorace_launch 용: 방지턱(속도 상한 0.2)이 먼저, 그다음 보행자
+missions:
+  - {id: 5, name: bump, s_start: 50.0, entry_window: [0.3, 0.3], force_entry_after: 0.5,
+     exit: distance, length: 1.0}
+  - {id: 3, name: pedestrian, s_start: 60.0, entry_window: [0.3, 0.3], force_entry_after: 0.5,
+     exit: done, max_duration: 20.0}

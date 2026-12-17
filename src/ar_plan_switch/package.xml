@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ar_plan_switch</name>
+  <version>0.1.0</version>
+  <description>plan switch: 미션 번호마다 따라갈 경로(차선 또는 미션 경로)를 골라 /ar/plan/path 로 control 에 넘긴다</description>
+  <maintainer email="210319429+smoony0226@users.noreply.github.com">smoony0226</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>ar_msgs</depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

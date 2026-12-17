@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ar_slow_zone</name>
+  <version>0.1.0</version>
+  <description>서행 구간: 미션 5 방지턱·6 서행 유도선에서 주행 중이면 /ar/control/slow 를 보낸다 (미션 노드가 없는 서행 미션)</description>
+  <maintainer email="210319429+smoony0226@users.noreply.github.com">smoony0226</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>ar_msgs</depend>
+  <depend>sensor_msgs</depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

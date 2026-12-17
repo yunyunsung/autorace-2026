@@ -1,0 +1,44 @@
+# ar_start_line 설정 (흰 시작선 알림). 바닥 격자·띠·카메라는 ar_pedestrian/config/pedestrian.yaml 과 같은 값으로 둔다
+start_line:
+  ros__parameters:
+    output_topic: "/ar/perception/start_line"   # std_msgs/Bool (true 만). 미션 매니저가 거리 창 안에서 받으면 진입 + s 보정
+    sl_mask_topic: "/ar/lane/sl_mask"           # 흰 가로선 마스크 (ar_lane_perception, 엔진에 sl_prob 출력 필요)
+
+    # ── 기준점 ──
+    ref_x: 0.20                  # 뒷축 → 알림 기준점 [m] = 앞바퀴 (LIMO 축거). missions.yaml 의 s 가 앞바퀴 기준이라 맞춘다
+    odom_scale: 1.0              # 실제 거리 / odom 거리 (ar_pedestrian 과 같게)
+                                 # TODO(#28) odom 배율은 실차 주행 후 튜닝해야 한다 (대회 매트에서 줄자로 재서 모든 노드에 같은 값).
+
+    # ── 선 묶기 (ar_ground_vision::StopLineTracker) ──
+    meas_x_max: 1.10             # 이보다 먼 띠는 안 씀 [m]
+    pos_x_max: 0.85              # 선 위치는 이 안 측정이 있으면 그것만으로 [m]
+    assoc_gate: 0.15             # 같은 선으로 묶는 위치 차 [m]. 이미 알린 선을 다시 알리지 않는 간격으로도 씀
+    min_hits: 3                  # 이만큼 본 선만 알림 (한두 프레임 가짜 띠 무시)
+    forget_behind: 1.0           # 뒷축보다 이만큼 뒤로 간 선은 지움 [m]
+    mask_timeout: 1.0            # sl 마스크가 이만큼 끊기면 경고 [s]
+
+    # ── 바닥 격자·띠 ──
+    bev_x_min: 0.50
+    bev_x_max: 1.60
+    bev_y_half: 0.45             # 비스듬한 선이 차 앞 오른쪽에 보여서 넓힘 (가로 띠 판정은 band_center_half 만 봐서 그대로)
+    bev_res: 0.01
+    band_center_half: 0.18       # 차 중앙 ±이 폭에서 판정 [m]
+    band_min_valid: 0.8
+    band_fill: 0.6               # 행 채움률 하한 (줄무늬 4개는 약 0.5)
+    band_max_thick: 0.12
+
+    # ── 비스듬한 선 (2026-11-15) ──
+    # 커브 직후 시작선(M6 서행 유도선·M7 3차선)은 차가 기운 채 다가가 선이 오른쪽에 비스듬히 보여, 위 가로 띠 판정
+    #   (가운데 ±0.18 m 가 60 % 채워진 행)에 안 걸렸다. 11-15 통합 주행 bag: 마스크에는 선이 칠해져 있었다.
+    # 켜진 칸 덩어리의 주축으로 가늘고 긴 가로에 가까운 선을 찾고 차 중심선까지 늘여 위치를 낸다.
+    #   같은 bag 재생: M6 4장(위치 ±0.04 m), M7 3장(±0.05 m) 잡힘. 방지턱 선·정지선은 가로 띠 판정이 그대로 잡는다
+    oblique_enable: true
+    oblique_min_len: 0.20        # 보이는 선 길이 하한 [m]
+    oblique_min_thick: 0.03      # 두께 하한 [m] (가는 잡티: bag 에서 0.02 짜리가 3차선 회피 중 보였다)
+    oblique_max_thick: 0.12      # 두께 상한 [m]
+    oblique_max_angle_deg: 50.0  # 가로에서 기운 각 상한 (bag: M6 23~32°, M7 28~42°)
+    oblique_max_extrap: 0.25     # 보이는 선 중심에서 차 중심선까지 늘이는 거리 상한 [m] (46° 로 0.36 m 늘인 측정은 0.2 m 틀어졌다)
+
+    # ── 카메라 장착값·pitch·내부값: ar_bringup/config/vehicle.yaml (모든 노드 공통, #28) ──
+    odom_topic: "/odom"
+    camera_info_topic: "/camera/color/camera_info"

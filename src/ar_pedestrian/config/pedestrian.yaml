@@ -1,0 +1,62 @@
+# ar_pedestrian 설정 (M3 보행자 정지). 실차에서 stop_lead·stop_offset 을 맞춘다 (README 4절)
+pedestrian:
+  ros__parameters:
+    mission_id: 3
+    mission_name: "pedestrian"   # 출력 /ar/speed_limit/pedestrian, /ar/mission/pedestrian/done
+
+    # ── 정지 위치 ──
+    front_x: 0.20                # 뒷축 → 앞바퀴 축 [m] (LIMO 축거)
+    stop_offset: 0.02            # 섰을 때 앞바퀴 축(접지점)이 정지선 가까운 가장자리보다 이만큼 차 쪽 [m].
+                                 # 판정 기준점(바퀴 앞끝/접지점)이 모호해 바퀴 반경의 절반쯤. 주최 측 기준을 알면 고친다
+
+    # ── 속도 ──
+    v_search: 0.20               # 정지선 후보가 없을 때 상한 [m/s] (M6 서행 상한과 같게)
+    v_creep: 0.08                # 정지 직전 기어가는 속도. 확인 안 된 홑선(M1 시작선 등)도 이 속도로 지나감
+    a_dec: 0.30                  # 감속 계획 [m/s²]
+    tau_v: 0.14                  # 정지 응답 지연 [s]. 남은 거리에서 v·tau_v 를 빼고 감속·정지 판단.
+                                 # motion_calib 11/13 정지거리÷속도: 0.1 m/s 0.140 (3번), 0.2 m/s 0.131 (4번)
+    odom_scale: 1.0              # 실제 거리 / odom 거리. 11/13 타일 1.015±0.007 (줄자 7번), 11/10 매트 약 0.99 (1번).
+                                 # TODO(#28) odom 배율은 실차 주행 후 튜닝해야 한다 (대회 매트에서 줄자로 재서 모든 노드에 같은 값).
+                                 # 바닥마다 달라 대회 매트에서 motion_calib straight + 줄자로 재서 넣는다
+    stop_lead: 0.0               # 지연 보정 뒤에도 남는 밀림 [m]. 실차로 맞춘다 (매번 지나치면 그만큼 늘림, 덜 가면 음수도 됨)
+    v_go: 1.0                    # 출발 뒤 상한 (크게 두면 차선 속도 그대로)
+
+    # ── 정지·대기 (규정: 완전정지 뒤 3초 이상, 15초 안 출발) ──
+    stop_v_eps: 0.01             # |odom 속도| < 이 값이면 멈춤 [m/s]
+    stop_hold: 0.3               # 이만큼 계속 멈춰 있으면 완전정지 [s]
+    wait_time: 3.5               # 완전정지 뒤 대기 [s]
+    give_up_dist: 3.0            # 진입 뒤 이만큼 가도 정지선을 확정 못 하면 done (다음 미션을 살림) [m]
+    odom_timeout: 0.5            # odom 이 이만큼 끊기면 상한 0 [s]
+    mask_timeout: 1.0            # sl 마스크가 이만큼 끊기면 경고 [s]
+
+    # ── 정지선 확정 ──
+    # sl 마스크는 정지선과 횡단보도 맞은편 선만 칠하고 줄무늬는 안 칠한다 (11/09 bag, v2·v3).
+    # 그래서 '0.45~0.70 m 뒤에 짝 선이 있는 선'을 정지선으로 본다 (M3 0.57, M1 0.51. M1 시작선→정지선 0.88 은 짝이 아님).
+    meas_x_max: 1.10             # 이보다 먼 띠는 안 씀 (선이 있다는 것·짝 확인용) [m]
+    pos_x_max: 0.85              # 선 위치는 이 안 측정이 있으면 그것만으로. 0.6~0.85 m 끼리 ±1 cm, 1.0~1.1 m 는 −0.12 m 까지 치우침 (bag) [m]
+    assoc_gate: 0.15             # 같은 선으로 묶는·합치는 위치 차 [m] (먼 측정 치우침 흡수, 짝 간격 0.45 보다 작게)
+    min_hits: 3                  # 정지선 후보가 되려면 본 횟수
+    pair_gap_min: 0.45
+    pair_gap_max: 0.70
+    partner_min_hits: 2
+    forget_behind: 1.0
+    pass_margin: 0.10            # 앞바퀴가 이만큼 넘은 선은 후보에서 뺌 [m]
+    # 순서표 사전값: 짝 선을 못 봤을 때만 씀. MissionState.s(앞바퀴 기준)로 정지선까지 거리를 예상해 prior_gate 안이면 인정.
+    # missions.yaml 과 같은 s 기준(실차 odom). 실차 bag 8개 평균 10.93 (도면 11.28). 0 이면 안 씀
+    stop_line_s: 10.93
+    prior_gate: 0.40
+
+    # ── 바닥 격자·띠 ──
+    sl_mask_topic: "/ar/lane/sl_mask"
+    bev_x_min: 0.50
+    bev_x_max: 1.60
+    bev_y_half: 0.30
+    bev_res: 0.01
+    band_center_half: 0.18       # 차 중앙 ±이 폭에서 판정 [m]
+    band_min_valid: 0.8
+    band_fill: 0.6               # 행 채움률 하한 (줄무늬 4개는 약 0.5)
+    band_max_thick: 0.12
+
+    # ── 카메라 장착값·pitch·내부값: ar_bringup/config/vehicle.yaml (모든 노드 공통, #28) ──
+    odom_topic: "/odom"
+    camera_info_topic: "/camera/color/camera_info"

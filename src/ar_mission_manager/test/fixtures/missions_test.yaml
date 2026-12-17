@@ -1,0 +1,10 @@
+# test_mission_manager_node 용 (test_mission_sequencer 의 표 A~D와 같은 값)
+missions:
+  - {id: 5, name: bump, s_start: 1.0, entry_window: [0.3, 0.3], force_entry_after: 0.5,
+     exit: distance, length: 1.0}
+  - {id: 3, name: pedestrian, s_start: 4.0, entry_window: [0.3, 0.3], force_entry_after: 0.5,
+     exit: done, max_duration: 20.0}
+  - {id: 2, name: fork, s_start: 6.0, entry_window: [0.3, 0.3], force_entry_after: 0.5,
+     exit: done, max_duration: 30.0, s_on_exit: 9.0}
+  - {id: 4, name: parking, s_start: 10.0, entry_window: [0.3, 0.3], force_entry_after: 0.5,
+     exit: done, max_duration: 60.0}

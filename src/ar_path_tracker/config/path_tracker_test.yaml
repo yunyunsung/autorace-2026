@@ -1,0 +1,12 @@
+# 실차 시험 노드. 차 앞(또는 뒤)에 정해진 경로를 만들고 한 번 따라간 뒤 끝 오차를 로그로 찍는다.
+/**:
+  ros__parameters:
+    path_type: "lane_change"   # straight | lane_change | reverse
+    length: 3.0                # 경로 전체 길이 [m]
+    offset: 0.55               # lane_change 옆 이동 [m], 왼쪽 + (3차선 한 칸 ≈ 차로 폭)
+    change_start: 0.8          # lane_change 시작 거리 [m]
+    change_length: 1.2         # lane_change 옆 이동 구간 길이 [m]
+    odom_topic: "/odom"
+    cmd_topic: "/ar/cmd/three_lane"  # ackermann_msgs/AckermannDrive → ar_cmd_switch. launch 가 가짜 미션 상태(미션 7, MISSION 모드)를 같이 띄워 이 토픽이 그대로 나간다
+    start_topic: "/ar/path_test/start"   # std_msgs/Empty: 지금 위치에서 경로를 만들고 출발 (SIGUSR2 도 같음)
+    rate: 20.0

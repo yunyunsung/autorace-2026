@@ -1,0 +1,39 @@
+# ar_fork_sign 설정 (갈림길 A/B 표지판 확인). 설계: docs/superpowers/specs/2026-11-16-fork-sign-classifier-design.md
+fork_sign:
+  ros__parameters:
+    mission_topic: "/ar/mission_state"            # 입력: 미션 상태. active_missions 일 때만 영상·검출을 받는다
+    det_topic: "/ar/perception/detections"        # 입력: 인지 검출 (640x360 좌표, 입력 header 그대로)
+    image_topic: "/camera/color/image_raw"        # 입력: 원본 영상 (rgb8 1280x720). 크롭은 여기서
+    out_topic: "/ar/perception/fork_signs"        # 출력: 확인한 표지판 (프레임당 최대 1개). M7 detections_topic
+    active_missions: [7]                          # M7(3차선) 동안 표지판을 보고 갈림길 방향을 정한다
+
+    # ── 후보 ── 같은 표지판이 sign_B·slow·parking 으로 흔들려서 표지판류 전부를 받는다 (11-16 bag 030233)
+    # 11-17 비전 v4 는 표지판을 fork_sign 하나로 낸다 (A/B 는 이 분류기가). sign_A·sign_B 는 v3real 로 되돌릴 때를 위해 둔다
+    candidate_classes: ["fork_sign", "sign_A", "sign_B", "slow", "parking", "pedestrian", "bump"]
+    candidate_min_score: 0.05                     # 인지 det_score_thresh(0.05) 와 같게
+    max_candidates: 5                             # 점수 순 최대 개수 (분류기 한 번에)
+
+    # ── 크롭·분류 ── Vision 레포 scripts/fork_crop_rule.py 와 같아야 한다
+    crop_margin: 0.3                              # 박스 한 변의 이 비율만큼 사방 여유
+    crop_min_px: 64                               # 크롭 한 변 최소 [원본 px]
+    input_size: 96                                # 분류기 입력 [px]
+    model_path: "~/ar_models/fork_sign.onnx"      # 없으면 통과 모드 (인지 sign_A·sign_B 그대로)
+    # TensorRT FP16 엔진 (먼저 시도, 못 읽으면 위 ONNX). 만들기 (입력 1~5장 = max_candidates):
+    #   /usr/src/tensorrt/bin/trtexec --onnx=$HOME/ar_models/fork_sign.onnx --saveEngine=$HOME/ar_models/fork_sign_fp16.engine --fp16 \
+    #     --minShapes=input:1x1x96x96 --optShapes=input:5x1x96x96 --maxShapes=input:5x1x96x96
+    #   엔진은 그 로봇의 TensorRT 버전에서 만든 것만 읽힌다. 빈 문자열이면 ONNX 만
+    engine_path: "~/ar_models/fork_sign_fp16.engine"
+
+    # ── 고르기 ── max(pA,pB) 가 가장 큰 후보를, 이 확률·차이 이상일 때만 1개. 확신 있는 A·B 후보가 같이 있으면 그 프레임은 없음.
+    # 출력이 softmax(합 1)라 min_prob >= (1 + min_margin)/2 이면 min_margin 은 걸리지 않는다 (0.6/0.2 에서는 사실상 min_prob 만).
+    # 실행 중 바꾸기: ros2 param set /fork_sign min_prob 0.5 (가상 주행: 0.5/0.1 은 B 가 빨라지고 A 도 맞음, 0.4/0.1 은 A 주행 오답)
+    min_prob: 0.8                                  # 11-17 0.4 → 0.6 되돌림 (사용자 요청): 17:30 주행에서 먼 표지판(지름 약 35 px)이 A/B 로 섞여 나와 B 를 A 로 확정
+                                                   # 11-18 0.6 → 0.7 → 0.9 → 0.8 (사용자 요청, M7 fork_sign_frames 6 과 같이): 먼 B 를 A 로 읽은
+                                                   #   주행(102145·102302·102434)의 오독 수가 0.7 이상 최대 5 번(6 에 한 번 차이), 0.75 이상 4 번,
+                                                   #   0.8 이상 2 번. 0.8 이면 softmax 라 A·B 차이는 자동으로 0.6 이상이어서 min_margin 은 걸리지 않는다
+    min_margin: 0.2                                # 11-17 0.1 → 0.2 되돌림 (사용자 요청)
+
+    image_buffer: 15                              # 최근 영상 장수 (약 0.5 s. 검출은 인지 시간만큼 늦게 오고, 분류가 밀릴 수 있다)
+    stamp_tol: 0.005                              # 검출·영상 stamp 허용 차 [s]
+    image_timeout: 0.5                            # 영상이 이만큼 안 오면 '영상이 안 옴' → 그 프레임은 인지 sign_A/B 그대로 (통과 모드) [s]
+    publish_debug: false                          # ~/debug: 후보 크롭 + 확률

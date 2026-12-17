@@ -1,0 +1,73 @@
+# ar_cones (미션 8 라바콘 협로) 설정. 값은 실행 전에 이 파일에서 바꾼다 (주행 중에는 바꾸지 않는다)
+/**:
+  ros__parameters:
+    mission_id: 8
+    mission_name: "cones"                   # 출력 토픽: /ar/cmd/cones
+    points_topic: "/ar/lidar/points_base"   # 입력: ar_lidar lidar_points_node (base_link, 카메라 BEV 와 같은 좌표)
+    odom_topic: "/odom"                     # 입력: 경로를 스캔 시각 odom 에 고정 (없어도 동작)
+    use_imu: true                           # 요를 odom 대신 자이로 적분으로 (bag 11-12: odom 요는 회전량 ±16% 틀리고 0.125s 늦음)
+    imu_topic: "/imu"
+    imu_bias_sec: 2.0                       # 출발 전 정지 중 이 시간 평균으로 자이로 바이어스 [s]. 이게 잡히기 전에는 odom 요
+    cmd_topic: ""                           # 비우면 /ar/cmd/<mission_name>
+    cmd_stamped: false                      # false: AckermannDrive (main 의 ar_cmd_switch). true: AckermannDriveStamped (lane-control 의 ar_cmd_switch)
+    standalone: false                       # true: /ar/mission_state 대신 enable_topic(Bool)으로 출발·정지 (단독 시험)
+    enable_topic: "/ar/cones/enable"
+    debug_image: false                      # true: ~/bev (노란 상자·점·중심선·목표점 그림). 주행 때는 끈다
+    rate: 20.0                              # 제어 주기 [Hz]
+
+    # ── 노란 상자: 현장에서 이것만 맞춘다 (/cones/bev) ──
+    # 뒷바퀴 축 기준 [m]. 양쪽 콘 줄이 다 들어오고, 협로 밖 벽·사람·시설물은 안 들어오게
+    points:
+      x_max: 1.20     # 앞으로
+      y_left: 0.50    # 왼쪽으로
+      y_right: 0.50   # 오른쪽으로
+      # 클러스터링: cluster_tol 안으로 이어진 점을 한 덩어리로, cluster_min 개 이상만 장애물 (나머지는 노이즈로 버림)
+      cluster_tol: 0.06   # [m]
+      cluster_min: 2      # 1 이면 끔. 3 은 실차(11-10)에서 콘을 두 번 놓쳐 부딪힘
+      cluster_near_x: 0.40   # [m] 이 안(차 옆·바로 앞)은 점 1개라도 장애물
+
+    # ── 게이트(콘쌍 중점) 경로: FSD 식 "마주보는 콘쌍 중점"을 잇는다 (띠 방식보다 프레임 간 안정적) ──
+    use_gate: true          # false 면 예전 띠 방식
+    gate_min_w: 0.30        # 콘쌍으로 볼 최소 폭 [m]
+    gate_max_w: 1.20        # 최대 폭 [m] (넘으면 다른 줄 콘쌍). 0.80 이면 폭 0.8m 넘는 협로에서 콘쌍을 못 만든다 (시뮬)
+    gate_smooth: 0.5        # 시간적 평활화 0~1 (직전 경로와 블렌딩, 흔들림 감소)
+    pair_rows: true         # 콘 줄을 먼저 정하고 같은 줄 콘끼리는 쌍으로 안 묶음 (곡선에서 바깥 줄이 앞을 가로지를 때, false 면 예전 규칙)
+    spline_step: 0.05       # 공간 스무딩 리샘플 간격 [m] (0 이면 끔). 꺾인 경로를 Catmull-Rom 곡선으로 부드럽게
+
+    # ── 경로 펴기: 중심선 대신 협로 안에서 덜 꺾이는 경로 (속도를 줄이지 않고 굽은 협로를 지나가려고) ──
+    # 시뮬 (무작위 배치 150 × 시작 ±15° 7, 폭 0.5~1.0m, 콘 간격 0.25~0.5m, v 0.6·0.8, steer_scale 1.2~1.6):
+    #   끄면 1050회 중 136~277 실패, 켜면 0 (차가 15% 덜 꺾이면 3)
+    straighten: 0.01            # 곡률 무게 [m²] (0 이면 끔). 클수록 더 편다
+    straighten_margin: 0.10     # 차 옆면 ~ 콘 점 여유 [m]. 0.03~0.05 는 콘 여유가 줄고, 0.12 는 실패가 생겼다
+    straighten_max_dev: 0.20    # 중심선에서 최대로 벗어나는 거리 [m]
+
+    # ── 붙은 콘 나누기·짧은 경로 늘이기 (PR #8 리뷰 #9) ──
+    piece_max_y: 0.50       # 붙은 콘 덩어리를 나눈 조각은 차 옆 이 거리 [m] 안의 것만 콘으로 (밖의 벽·긴 물체는 장애물로만). 협로 폭을 몰라 상자 폭과 같게
+    extend_max_deg: 45.0    # 짧은 경로를 상자 끝까지 늘일 방향 한계 [deg] (예전 72°)
+    extend_max_len: 0.60    # 짧은 경로를 늘이는 길이 한계 [m] (예전 1.5)
+    cone_max_len: 0.15      # 이보다 긴(점 범위 대각선) 덩어리는 붙은 콘으로 보고 나눈다 [m]. 콘 하나는 폭 5~12cm
+
+    # ── 콘 줄 ──
+    seed_max: 0.80          # 줄 시작 콘은 차에서 이 거리 안 [m] (멀면 좌우가 애매). pair_rows 일 때
+    row_link: 0.70          # 한 줄만 보일 때 한 줄로 이을 콘 간격 한계 [m] (콘 간격 0.25~0.5 + 여유)
+    half_init: 0.275        # 폭을 아직 못 쟀을 때 한 줄만 보이면 줄에서 띄울 반 폭 [m] (규정 차로 폭 0.55 / 2. 다른 노드는 실측 0.52 를 쓴다, #28)
+
+    cmd_delay: 0.0          # 지연 보정 [s] (명령 → 바퀴). 0 이면 끔.
+                            # bag 11-12 로 잰 지연은 0.10s. 그 지연을 넣은 시뮬에서 0.1·0.15 로 보정해도 나아지지 않아 끈다
+
+    # ── 경로 추종 (ar_path_tracker Pure Pursuit) ──
+    path_tracker:
+      speed: 0.6            # 주행 속도 [m/s]. 11-19 저녁 0.8 → 0.6: 사진으로 복원한 배치 시뮬에서 0.8 은 A 길 92 % (차 반응이
+                            #   느리면 78 %), 0.6 은 97 %. 2.4 m 구간이라 약 1 초 더 걸린다
+      # lookahead·steer_scale 은 11-12 실차 튜닝값. 이전 값 0.35·2.6·1.4 는 11-12 실차에서 콘에 부딪힘
+      # k_gain 1.5 → 1.0 (11-13): bag 로 잰 실제 조향은 명령의 0.85~0.94 배인데 1.5×1.6 이면 기하 Pure Pursuit 의 약 2.1 배로
+      #   꺾어, 굽은 곳에서 계획 경로보다 4.5~5.6cm 안쪽(안쪽 줄 콘에 붙어 스침)으로 갔다. 1.0 으로 0.6 실차 통과 (0.8 확인 중)
+      lookahead: 0.4        # 전방주시 [m]
+      k_gain: 1.0           # 경로 곡률 배율
+      steer_scale: 1.6      # 조향각 배율
+      wheelbase: 0.20
+      steer_max: 0.50
+      steer_rate: 1.6
+      a_max: 0.6
+      d_max: 1.5
+      path_timeout: 0.5     # 스캔(경로)이 이 시간 넘게 안 오면 정지 [s]

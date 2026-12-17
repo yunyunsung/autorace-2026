@@ -1,0 +1,24 @@
+# ar_traffic_light 설정 (M1 신호등 판정). 문턱·창·비율은 실물 시험에서 다시 맞춘다 (README 4절)
+traffic_light:
+  ros__parameters:
+    mission_id: 1
+    det_topic: "/ar/perception/detections"
+
+    # ── 한 프레임 ──
+    # 몸체를 고르고(직전에 고른 몸체와 겹치는 것 우선, 없으면 점수 최고), 그 박스 안에 중심이 있는 불빛 중 점수 최고의 색.
+    # 인지는 0.05 부터 낸다 (ar_lane_perception det_score_thresh). 여기서 다시 거른다
+    body_score: 0.3              # 신호등 몸체 점수 하한 (이상이면 인정)
+    lamp_score: 0.3              # 불빛 점수 하한. 11/13 로봇 1.2 m 중앙값 (v3real): 빨강 0.90, 노랑 0.95, 초록 0.68
+
+    # ── 여러 프레임 (창은 검출 header.stamp 기준, 분모 = 몸체를 못 본 프레임까지 창 안 모든 프레임) ──
+    window: 0.5                  # [s]. 인지 약 25 Hz → 12~13장
+    go_ratio: 0.7                # 초록 비율이 이 이상이면 GO
+    stop_ratio: 0.7              # 색이 보인 프레임 중 빨강+노랑 비율이 이 이상이면 GO 해제 (초록 → 빨강 대비). 실물 빨강이 주황빛이라 합쳐서 센다.
+                                 # 몸체를 못 본 프레임은 빼고 센다: 가까이서 신호등이 반쯤 잘려도 빨강을 놓치지 않게
+    min_frames: 8                # 창 안 프레임이 이보다 적으면 (인지가 밀림) GO 확정 안 함
+    release_frames: 3            # GO 해제에 필요한 창 안 빨강+노랑 최소 장수 (약 0.12 s). 해제는 계속 서 있는 쪽이라 적게
+    input_timeout: 0.5           # 검출이 이만큼 안 오면 색 모름, GO 는 유지 [s]
+
+    # ── 비상 출발 (0 = 끔). M1 진입 뒤 첫 검출부터 센다. 원래 값 blind 10, cap 30 ──
+    blind_timeout: 0.0           # 신호등 몸체를 한 번도 못 보고 이만큼 지나면 GO [s]
+    cap_timeout: 0.0             # 몸체는 봤는데 GO 가 아닌 채 이만큼 지나면 GO. 이 GO 는 빨강으로 해제하지 않음 [s]

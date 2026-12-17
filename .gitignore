@@ -1,0 +1,31 @@
+# ROS 2 / colcon
+build/
+install/
+log/
+# Python
+__pycache__/
+*.pyc
+.venv/
+# Models / data (large)
+*.engine
+*.onnx
+*.pt
+*.h5
+*.bag
+*.db3
+datasets/
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# brainstorming companion
+.superpowers/
+# 학습 번들·결과 (수 GB, git에 올리지 않음)
+LimoPro_train*/
+LimoPro_train*.zip
+
+# 차선 주행 (lane-control 에서 합침)
+/data/
+/Log/

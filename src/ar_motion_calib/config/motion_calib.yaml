@@ -1,0 +1,25 @@
+# ar_motion_calib 설정. 시험 종류·속도·조향은 launch 인자로 바꾼다 (README 2절 측정 순서)
+motion_calib:
+  ros__parameters:
+    # ── 시험 공통 ──
+    skip_deg: 30.0          # circle: 앞부분 버리는 회전량 (조향·가속 과도 구간) [deg]
+    settle_time: 2.0        # 출발 전 정지 시간 (자이로 바이어스) [s]
+    timeout: 40.0           # 전체 시간 상한, 넘으면 중단·정지 [s]
+
+    # ── 안전 상한 (넘는 값을 주면 노드가 시작하지 않음) ──
+    max_speed: 0.4          # [m/s]
+    max_steer: 0.5          # [rad] (ar_cmd_switch·드라이버 한계 0.51 바로 안쪽)
+
+    # ── 차체 (뒷축 중앙 기준, 주차 계획 계산용) ──
+    body_front: 0.26        # 뒷축 → 앞범퍼 [m], 줄자 실측 (lane-control HANDOFF)
+    body_rear: 0.06         # 뒷축 → 뒤범퍼 [m]
+    body_half_width: 0.11   # [m]
+
+    # ── 토픽 ──
+    cmd_topic: "/ar/cmd/parking"   # 출력: ar_cmd_switch 미션 4(parking, MISSION 모드) 입력
+    odom_topic: "/odom"            # 입력: twist.linear.x 만 씀
+    imu_topic: "/imu"              # 입력: angular_velocity.z
+    rate_hz: 50.0
+    sensor_timeout: 0.2     # odom·imu 가 이 시간 넘게 안 오면 중단 [s]
+
+    result_dir: "~/ar_calib"   # 결과 YAML 저장 폴더

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ar_path_tracker</name>
+  <version>0.1.0</version>
+  <description>미션 공통 조향: 경로 → 속도·조향각 (Pure Pursuit, 끝 정지, 후진). 3차선·라바콘·주차용</description>
+  <maintainer email="heojae0281-source@users.noreply.github.com">FOSCAR</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>ackermann_msgs</depend>
+  <exec_depend>ar_cmd_switch</exec_depend>   <!-- path_tracker_test.launch.py -->
+  <!-- ar_bringup(cmd_switch.yaml, fake_mission_state.py)은 시험 launch 가 실행 때 찾는다. 여기 적으면
+       ar_bringup → ar_lane_follower → ar_path_tracker → ar_bringup 순환이 된다 (lane_follower 가 이 라이브러리를 씀) -->
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

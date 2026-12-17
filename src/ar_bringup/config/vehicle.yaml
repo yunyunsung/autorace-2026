@@ -1,0 +1,42 @@
+# 차 보정값: 같은 차를 보는 모든 노드가 이 파일 한 곳의 값을 쓴다 (#28).
+# 노드 설정 파일에는 이 값들을 적지 않는다 (test/test_vehicle_config.py 가 복사본을 잡는다).
+# launch 는 이 파일을 먼저, 노드 설정 파일을 뒤에 넣는다:  parameters=[vehicle.yaml, <노드>.yaml, ...]
+# 노드를 직접 띄울 때:  ros2 run <패키지> <노드> --ros-args --params-file <이 파일> --params-file <노드>.yaml
+# 쓰는 곳: ar_lane_planner(차선·M7 BEV), ar_parking(M4), ar_pedestrian(M3·M1 정지선), ar_start_line(흰 시작선)
+/**:
+  ros__parameters:
+    # ── 카메라 장착 (뒷바퀴 축 중앙 기준, x 전방·y 왼쪽) ──
+    cam_x: 0.255                # 뒷축 → 카메라 전방 [m]. 11-10 바닥 스티커 보정(오차 5 mm 안) = 주차 실측값
+    cam_y: 0.0                  # [m], 왼쪽 +
+    cam_height: 0.19            # 바닥 → 렌즈 [m], 줄자 (11-04). 영상 세로 픽셀 수는 cam_height_px
+
+    # ── 아래로 숙인 각 (pitch). 내부값 출처와 한 쌍 (cy↔pitch 축퇴: cy 12.9 px ≈ 0.8°) ──
+    # 실제 유효 pitch: 타일 격자(작업 14)와 bag 시작선(작업 15)이 0.5° 안에서 일치 (분석/fix_pitch_1112/보고서.md).
+    # 옛 4.4 는 0.75 m 한 거리 스티커로만 맞춰 pitch·높이가 축퇴된 과소값이었다.
+    cam_pitch_deg_topic: 6.5    # 공장 내부값(camera_info)과 짝. ar_lane_planner 는 항상 이 값을 쓴다. 불확도 ±0.4
+    cam_pitch_deg_yaml: 5.6     # 체커보드 내부값과 짝. 불확도 ±0.4
+    # 참고: 11-13 bag so_1113_221253 LL 선 간격이 4.4 에서 0.51 m, 6.5 에서 0.43 m (실제 0.52). 라이다 정합은 4.4 BEV 기준
+
+    # ── 카메라 내부값 출처 ──
+    # "topic": camera_info 토픽 (공장값, 사용자 결정 2026-11-12). pitch 는 cam_pitch_deg_topic.
+    # "yaml":  아래 체커보드 값. pitch 는 cam_pitch_deg_yaml. 영상 크기가 cam_width/cam_height_px 와 다르면 "topic" 으로 물러선다.
+    # ar_lane_planner 는 이 설정과 상관없이 camera_info(공장값)만 쓴다. "yaml" 로 바꾸면 차선과 다른 노드의 바닥 좌표가 어긋난다.
+    camera_intrinsics_source: "topic"
+    # tools/camera_calib/result/limo.yaml (11-05 체커보드 13x9 0.04 m, 재투영 0.384/0.443 px). "yaml" 일 때만 쓰임
+    cam_fx: 915.5676604376551
+    cam_fy: 915.886717746674
+    cam_cx: 640.740180963267
+    cam_cy: 304.9204190392459
+    cam_width: 1280
+    cam_height_px: 720
+    cam_dist: [0.12412820056754428, -0.20032223539401411, -0.006012395226057269, -0.0029489188463282003, -0.005925371395923599]  # k1 k2 p1 p2 k3
+
+    # ── 아직 이 파일로 옮기지 않은 것: 실차 주행 후 튜닝해야 한다 (#28) ──
+    # 라이다 장착 (lidar_x 0.198, lidar_y 0.0, lidar_yaw_deg -2.0):
+    #   ar_lidar/config/lidar_points.yaml(M7·M8) 과 ar_parking/config/parking.yaml(M4 앞 막힘) 두 곳. 고칠 때 둘 다 고친다.
+    #   lidar_y·lidar_yaw_deg 는 옛 pitch 4.4 BEV 에 맞춘 값이라 6.5 BEV 와 다시 맞춰야 한다 (#29).
+    # odom 거리 배율 (실제 ÷ odom): 타일 1.015±0.007, 트랙 매트 약 0.99 로 바닥마다 다르다.
+    #   지금: ar_pedestrian·ar_start_line odom_scale 1.0, ar_static_obstacle progress_gain 1.05, 주차·라바콘·미션 매니저는 보정 없음.
+    #   대회 매트에서 ar_motion_calib test:=straight + 줄자로 잰 뒤 한 값으로 맞추고, 그다음 M7 progress_gain 을 다시 맞춘다.
+    # IMU 방향(요): 추종 노드는 IMU 자이로, ar_lane_planner 직전 경로 예측만 /odom 방향 (bag 11-12: 회전량 ±16 %, 0.125 s 늦음).
+    #   실차 주행 bag 으로 확인한 뒤 IMU 로 맞출지 정한다 (#16 과 같이).

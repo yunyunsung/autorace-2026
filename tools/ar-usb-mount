@@ -1,0 +1,29 @@
+#!/bin/sh
+# 꽂힌 USB 파티션(아직 안 붙은 것)을 /media/wego/<장치명> 에 붙인다. ar.bash 의 bag 녹화용.
+#   ar-usb-mount       붙이기 (exfat·vfat·ntfs)
+#   ar-usb-mount off   전부 떼기 (USB 뽑기 전에)
+# 커널에 exfat 이 없어 udisks 로는 못 붙인다 → exfat-fuse 로 root 가 붙이고 소유자를 wego 로 준다.
+# 설치: sudo install -m755 tools/ar-usb-mount /usr/local/sbin/ + sudoers 에서 이 명령만 NOPASSWD
+U=wego
+uid=$(id -u $U); gid=$(id -g $U)
+opt="uid=$uid,gid=$gid,umask=022"
+
+if [ "$1" = off ]; then
+  for m in /media/$U/sd*; do
+    mountpoint -q "$m" || continue
+    sync; umount "$m" && rmdir "$m" && echo "뗌: $m"
+  done
+  exit 0
+fi
+
+for d in $(lsblk -rpno NAME,TYPE,HOTPLUG | awk '$2=="part" && $3=="1"{print $1}'); do
+  [ -z "$(lsblk -no MOUNTPOINT "$d")" ] || continue
+  m=/media/$U/$(basename "$d")
+  mkdir -p "$m"
+  case "$(lsblk -no FSTYPE "$d")" in
+    exfat) mount.exfat-fuse -o "$opt" "$d" "$m" ;;
+    vfat)  mount -t vfat -o "$opt" "$d" "$m" ;;
+    ntfs)  mount -t ntfs-3g -o "$opt" "$d" "$m" ;;
+    *)     false ;;
+  esac && echo "$m" || rmdir "$m"
+done

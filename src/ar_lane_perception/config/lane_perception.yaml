@@ -1,0 +1,65 @@
+# ar_lane_perception 설정. 모델을 바꾸려면 model 만 바꾼다.
+/**:
+  ros__parameters:
+    # ── 토픽 ──
+    input_topic: "/camera/color/image_raw"   # 입력: 카메라 (rgb8 / bgr8, 16:9)
+    da_topic: "/ar/lane/da_mask"             # 출력: 주행 가능 영역 마스크 (mono8 640x360, 0/255, 입력 header 그대로)
+    ll_topic: "/ar/lane/ll_mask"             # 출력: 차선 마스크 (같은 형식)
+    sl_topic: "/ar/lane/sl_mask"             # 출력: 흰 가로선 마스크 (같은 형식). 엔진에 sl_prob 출력이 있을 때만 (ar_parking 시작선)
+    overlay_topic: "/ar/lane/overlay"        # 출력: 디버그 오버레이 (bgr8, publish_overlay 일 때만)
+    det_topic: "/ar/perception/detections"   # 출력: 객체 검출 (ar_msgs/DetectionArray, 640x360 좌표, 입력 header 그대로). 엔진에 검출 출력이 있을 때만
+    publish_overlay: false                   # 디버그용. 켜면 1.5~4.2 fps 손해
+    timing_csv: ""                           # 비어 있지 않으면 단계별 시간 [ms] 을 CSV 로 (tools/lane_model bench 가 읽는다)
+
+    # ── 모델 ──
+    model: "hybridnets_mt_v6"                # tln | yolop | hybridnets | hybridnets_v3 | hybridnets_mt_v2 | hybridnets_mt_v3 | hybridnets_mt_v3real | hybridnets_mt_v4 | hybridnets_mt_v5 | hybridnets_mt_v6 | yolopv2
+                                             # 11-17 v3real → v4, 11-18 v4 → v5, 11-18 밤 v5 → v6 (release multitask-v6: v4 에서 다시 학습,
+                                             #   대회장 11-18 bag 11 개에서 DA 통째 꺼짐 0). v5 는 사용 금지 (대회장 신호등 진입에서 DA·차선이 통째로 꺼져 차가 멈춤).
+                                             # 되돌리려면 이 줄만 hybridnets_mt_v4 로
+    engine_dir: "~/lane_perception/engines"  # <model>_fp16.engine 이 있는 곳 (tools/lane_model export_trt 가 만든다)
+    da_thresh: 0.5                           # 확률 ≥ 이 값이면 da (학습 평가값)
+    ll_thresh: 0.5
+    sl_thresh: 0.5
+
+    # ── 엔진 입출력 계약 (export_trt.py 가 만든 엔진) ──
+    input_tensor: "images"                   # float32 1x3x(in_height+2·pad)x in_width
+    da_tensor: "da_prob"                     # float32 1x(in_height+2·pad)x in_width, 확률
+    ll_tensor: "ll_prob"
+    sl_tensor: "sl_prob"                     # 있으면 씀 (hybridnets_mt_v2·mt_v3 를 새로 export 한 엔진). 없는 엔진도 그대로 돈다
+    det_boxes_tensor: "det_boxes"            # 검출 (multitask 새 export). float32 1xNx4 x1 y1 x2 y2 [px, 640x384], 앵커 디코딩·자르기 끝난 것
+    det_scores_tensor: "det_scores"          # float32 1xNx12 클래스 확률 (sigmoid). 둘 다 있을 때만 검출을 낸다
+    # ── 검출 후처리 (학습 평가 HybridNets postprocess 와 같은 절차: 최대 클래스, 점수 > 문턱, 클래스별 NMS) ──
+    det_score_thresh: 0.05                   # 학습 평가 0.05. 낮게 두고 미션 노드가 고른다. 11-16: 0.10 → 0.05 (ar_fork_sign 이 낮은 점수 표지판 후보를 원본 크롭 분류기로 거른다). 로봇 1.2 m 불빛 중앙값: v3real 빨강 0.90·노랑 0.95·초록 0.68, v3 노랑 0.14·초록 0.18
+    det_iou_thresh: 0.5                      # 같은 클래스 NMS (학습 평가값)
+    det_max: 100                             # 점수 높은 순 최대 개수. 11-16: 50 → 100 (문턱을 낮춰도 낮은 점수 표지판이 잘리지 않게)
+    det_ignore_classes: [10, 11]             # 안 내는 클래스 번호. 10 limo: M7·주차 LIMO 는 라이다, 학습 데이터 0장.
+                                             # 11 cone: M8 은 라이다, v3real 은 cone 을 빼고 학습 (실물 신호등 장면 오검출 0.08~0.14)
+    det_class_names: ["pedestrian", "sign_A", "sign_B", "bump", "slow", "parking", "traffic_light", "light_red", "light_yellow", "light_green", "limo", "cone"]   # ar_msgs/Detection 상수 순서
+    det_class_names_by_model:                # 모델별 이름표 (있으면 위 대신). 칸 번호는 그대로라 신호등(6~9)·보행자(0)·주차(5) 노드는 같다
+      # v4: 1번 = fork_sign (A·B 합침, A/B 는 ar_fork_sign 분류기가 정함), 2번 = 비움 (학습 안 함)
+      hybridnets_mt_v6: ["pedestrian", "fork_sign", "unused", "bump", "slow", "parking", "traffic_light", "light_red", "light_yellow", "light_green", "limo", "cone"]   # v4 와 같다
+      hybridnets_mt_v5: ["pedestrian", "fork_sign", "unused", "bump", "slow", "parking", "traffic_light", "light_red", "light_yellow", "light_green", "limo", "cone"]   # v4 와 같다
+      hybridnets_mt_v4: ["pedestrian", "fork_sign", "unused", "bump", "slow", "parking", "traffic_light", "light_red", "light_yellow", "light_green", "limo", "cone"]
+
+    in_width: 640                            # 학습 입력. 1280x720 은 INTER_AREA 로 줄인다
+    in_height: 360
+    pad: 12                                  # 위아래 이만큼 pad_value 로 채워 640x384
+    pad_value: 114
+    allow_aspect_mismatch: false             # true 면 16:9 가 아닌 입력을 찌그러뜨려 넣는다 (정확도 보장 안 됨)
+    imagenet_mean: [0.485, 0.456, 0.406]     # norm 모델에만. 텐서 채널 순서대로 적용 (yolop 은 BGR 텐서에 그대로, 학습과 같음)
+    imagenet_std: [0.229, 0.224, 0.225]
+
+    # ── 모델별 전처리 (학습 코드 ego-lane-v2/v3 와 같게) ──
+    # rgb: 채널 순서 RGB 로 넣는가 (아니면 BGR), norm: ImageNet 정규화를 하는가 (아니면 /255 만)
+    models:
+      tln:           {rgb: true,  norm: false}
+      yolop:         {rgb: false, norm: true}
+      hybridnets:    {rgb: true,  norm: true}
+      hybridnets_v3: {rgb: true,  norm: true}
+      hybridnets_mt_v2: {rgb: true,  norm: true}   # multitask 2차 (release multitask-v2). 분할 da=도로+차선+가로선, ll=차선, sl=가로선
+      hybridnets_mt_v3: {rgb: true,  norm: true}   # multitask 3차 (release multitask-v3). 2차와 같은 구조·출력 (da·ll·sl)
+      hybridnets_mt_v3real: {rgb: true,  norm: true}   # 3차 + 실물 신호등 (release multitask-v3real). 3차와 같은 구조·출력
+      hybridnets_mt_v4: {rgb: true,  norm: true}   # 4차 (release multitask-v4). 원본 HybridNets 에서 새로 학습, 구조·출력·전처리는 v3real 과 같다
+      hybridnets_mt_v5: {rgb: true,  norm: true}   # 5차 (release multitask-v5). 사용 금지: 대회장에서 DA·차선 통째로 꺼짐
+      hybridnets_mt_v6: {rgb: true,  norm: true}   # 6차 (release multitask-v6). v4 best 에서 다시 학습, 구조·출력·전처리는 v4 와 같다
+      yolopv2:       {rgb: true,  norm: false}

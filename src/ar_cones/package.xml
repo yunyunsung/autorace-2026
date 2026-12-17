@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ar_cones</name>
+  <version>0.1.0</version>
+  <description>미션 8 라바콘 협로: 라이다 점(base_link) → 좌우 콘 줄 사이 중심선 → Pure Pursuit (ar_path_tracker)</description>
+  <maintainer email="heojae0281-source@users.noreply.github.com">FOSCAR</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>ackermann_msgs</depend>
+  <depend>ar_msgs</depend>
+  <depend>ar_path_tracker</depend>
+  <depend>libopencv-dev</depend>
+  <exec_depend>ar_lidar</exec_depend>            <!-- standalone: lidar_points_node -->
+  <exec_depend>ar_cmd_switch</exec_depend>       <!-- standalone -->
+  <exec_depend>ar_bringup</exec_depend>          <!-- standalone: cmd_switch.yaml, fake_mission_state.py -->
+  <exec_depend>ydlidar_ros2_driver</exec_depend> <!-- standalone. ~/wego_ws 에 있다 -->
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

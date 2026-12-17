@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ar_lane_follower</name>
+  <version>0.1.0</version>
+  <description>차로 경로 → 주행 명령 (Pure Pursuit + 코너 래치, odom 지연 보상, 자이로 요)</description>
+  <maintainer email="heojae0281-source@users.noreply.github.com">FOSCAR</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>ackermann_msgs</depend>
+  <depend>ar_msgs</depend>
+  <depend>ar_pose</depend>
+  <depend>ar_path_tracker</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>yaml-cpp</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

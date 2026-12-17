@@ -1,0 +1,12 @@
+# lidar_overlay 설정 (정합 확인 화면, 보정·점검할 때만 띄운다)
+/**:
+  ros__parameters:
+    points_topic: "/ar/lidar/points_base"   # 입력: lidar_points 출력 (base_link)
+    image_topic: "/camera/color/image_raw"  # 입력: 원본 영상 (rgb8/bgr8)
+    bev_topic: "/ar/lane/bev"               # 입력: ar_lane_planner BevGrid (카메라 변환은 이것만 쓴다)
+    da_topic: "/ar/lane/da_mask"            # 입력: 영상·BEV 에 초록으로 겹침. "" 이면 끔
+    overlay_topic: "/ar/lidar/overlay"      # 출력: rqt_image_view 로 확인
+    color_range_min: 0.05                   # 점 색 (거리) 범위 [m]
+    color_range_max: 3.0
+    overlay_hz: 10.0
+    bev_scale: 4                            # BEV 1cm 칸을 이 배수로 키워 그린다

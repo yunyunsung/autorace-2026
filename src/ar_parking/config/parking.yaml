@@ -1,0 +1,152 @@
+# ar_parking 설정. ar_motion_calib 측정 결과로 l_eff·radius_plan·stop_lead 를 고친다 (README 4절)
+parking:
+  ros__parameters:
+    mission_id: 4
+    mission_name: "parking"     # 출력 /ar/cmd/parking, /ar/mission/parking/done
+    target_col: 2               # 1행 몇 열 (Discord 11/10: 2열). auto_col: true 면 안 쓴다
+
+    # ── 빈 칸 찾기 (2026-11-17 규정 변경: 빈 칸은 심사위원이 바꿀 수 있다) ──
+    # 설계 docs/superpowers/specs/2026-11-17-parking-free-cell-design.md. 아래 문턱은 모두 초안: bag 으로 보정한다.
+    # 켜지면 원본 /scan 으로 1행 세 칸을 막힘/빔/애매로 판정하고, 열이 정해질 때까지 v_approach 로 회랑 중앙을 간다.
+    #   미리 결정: 앞 열이 다 막힘 + 그 열이 빔 (+ 막힌 칸이 하나는 확인됨). 그 전에 기한(회전 시작 − 조향 지연)이 오면
+    #   빔 → 진입, 막힘 → 지나감, 애매 → 다음 열보다 덜 막혀 보일 때만 진입. 3열은 막힘이 아니면 진입, 막힘이면 정지.
+    # 로그 "[parking] column N chosen (...)" 에 그때의 칸별 hit 비율·본 스캔 수가 찍힌다 (튜닝 근거).
+    auto_col: true              # false 면 예전처럼 target_col 고정
+    default_col: 2              # 라이다 스캔이 없을 때(한 장도 없거나 scan_timeout 넘게 끊김) 갈 열
+    scan_timeout: 0.5           # 마지막 스캔이 이보다 오래되면 라이다 없음으로 본다 [s]
+    cell_inset: 0.06            # 칸 세로선에서 안으로 줄이는 폭 [m]: 위치 오차로 옆 칸 LIMO 가 넘어와 찍히지 않게
+    cell_judge_range: 1.5       # 라이다 → 칸 중심이 이 안일 때만 그 칸을 판정 [m]
+    cell_through_len: 0.20      # 칸 안을 이만큼 지나고 안 멈춘 빔 = 관통 빔 [m] (안 돌아온 빔도 관통)
+    cell_cluster_dist: 0.08     # 덩어리로 묶는 점 간격 [m] (3차선 미션과 같음)
+    cell_min_pts: 3             # 덩어리 최소 점 수
+    cell_blocked_ratio: 0.5     # 막힘: 본 스캔 중 덩어리가 찍힌 비율이 이 이상
+    cell_blocked_consec: 2      #        + 연속 이만큼 스캔
+    cell_free_ratio: 0.1        # 빔: 비율이 이 이하
+    cell_free_min_scans: 10     #      + 본 스캔 이만큼 이상 + 관통 빔 있음
+    goal_shift_range: 0.10      # 옆 칸 LIMO 가 가까우면 칸 안 목표를 옆으로 최대 이만큼 [m] (칸 좌우 여유 0.14 − 모서리 0.04)
+    goal_shift_step: 0.02       # 후보 간격 [m]
+    goal_shift_clear_ok: 0.05   # 안 옮긴 경로의 옆 칸 여유가 이 이상이면 옮기지 않는다 [m] (튜닝된 동작 유지)
+    map_extra_lines: true       # 노란 회랑선·주황 테두리도 정합 선에 포함 (색 무관 테이프 검출). 작업 7 뒤 기본값 재평가
+
+    # ── 차 (측정값으로 갱신) ──
+    l_eff: 0.247                # 유효 축거 [m] (motion_calib 2026-11-10 오른쪽전진0.2: l_eff 0.2512/0.2440 평균). 이전 0.206
+    steer_max: 0.50             # [rad]
+    body_front: 0.26
+    body_rear: 0.06
+    body_half_width: 0.11
+
+    # ── 경로 ──
+    radius_plan: 0.50           # 계획 회전반경 [m]. 측정 최소 R 0.447 + 여유 0.05 (motion_calib 2026-11-10). 상한 d-y_goal = lane_offset + 0.475 = 0.505 (lane_offset 0.03). 이전 0.46
+    lane_offset: 0.03           # 우회전 전 왼쪽(북쪽)으로 붙는 거리 [m]
+    goal_dx: -0.06              # 경로 목표(칸 중심) x 이동 [m]. 11-17 −0.08 (아래 영상), 11-18 anchor_x_offset 0.08 과 함께 −0.06.
+                                #   17:15 주차 영상에서 차가 2열 칸 중심보다 진행 방향으로 약 8~10 cm 지나 서서 3열 LIMO 에 붙었다
+                                #   (노드는 cx −0.008 로 칸 중심이라 판단). 칸 선 정합 지도는 그대로
+    shift_len: 0.30             # 시작선 뒤 이 거리 동안 부드럽게 붙음 [m]. 11-16 저녁 0.50 → 0.30: 약 20 cm 빨리 붙게 (사용자 실차 판단)
+    min_shift_len: 0.15         # 열 결정이 늦어 shift_len 만큼 붙을 거리가 없을 때, 남은 거리가 이 이상이면 짧게라도 붙는다 [m]
+
+    # ── 속도·정지 ──
+    v_approach: 0.35            # 시작선을 찾는 동안
+    v_track: 0.25              # 회전·추종 속도 (회전 반경·지연은 0.2 m/s 에서만 측정)
+    v_corridor: 0.50           # 위치 확정 뒤 회전 전 직진 최고 속도. 회전 전 v_track 까지 미리 감속
+    a_dec: 0.6                 # 회전 전 감속 계획 감속도 [m/s²]
+    turn_slow_margin: 0.15     # 회전 시작 이만큼 앞에서 이미 v_track [m] (정지 지연 0.14 s 측정값보다 넉넉하게 보수적)
+    v_final: 0.13              # 마지막 final_dist 동안
+    final_dist: 0.12
+    stop_lead: 0.04            # 정지거리만큼 일찍 정지 [m] (motion_calib 2026-11-10 stop 0.2m/s = 0.0295). 이전 0.01
+
+    # ── 경로 추종 ──
+    k_lat: 24.0                 # 옆오차 이득 [1/m²]
+    k_head: 8.0                 # 방향오차 이득 [1/m]
+    latency: 0.25               # 조향 지연 보상 [s] (bag: 명령 → 실제 회전 0.2초)
+
+    # ── 칸 선·시작선 검출 방식 (사용자 결정 2026-11-12: 대회장 조명에서 밝기 문턱은 못 믿음 → HybridNets) ──
+    # "mask": ar_lane_perception 의 차선(ll_mask)·흰 가로선(sl_mask) 마스크를 테이프로 본다. 차선 노드 엔진에
+    #         sl_prob 출력이 있어야 시작선을 잡는다 (없으면 경고 후 ll 만 → 시작선 못 잡음).
+    #         재생 검증(분석 run_1112_2027 6절): 장애물 bag 오차 8 cm·4° → 1~2 cm·1°, 무장애물은 CV 와 같음.
+    # "brightness": 아래 tape_* 밝기 문턱 (옛 방식). 어두운 장애물이 행 바닥밝기를 끌어내리면 매트를 테이프로 오검출.
+    tape_source: "mask"
+    ll_mask_topic: "/ar/lane/ll_mask"
+    sl_mask_topic: "/ar/lane/sl_mask"
+    sl_mask_timeout: 1.0        # sl 이 이 시간 [s] 넘게 안 오면 ll 만으로 (경고)
+    mask_timeout: 1.0           # 주차 중 마스크가 이 시간 [s] 넘게 아예 안 오면 경고 (차선 노드 꺼짐 의심)
+
+    # ── 영상 밝기 문턱 (tape_source: brightness 일 때만. 색 무관: 바닥 대비 밝기비로 판정) ──
+    use_map_match: true         # 칸 테이프 선으로 위치 보정 (false 면 시작선 초기화 + odom 만)
+    vision_gain: 0.5
+    vision_rate_hz: 15.0
+    vision_min_hz: 5.0          # 미션 활성 중 최근 1 s 처리율이 이보다 낮으면 경고 (작업 12: 저녁 bag 은 ~2.5 Hz 였다)
+    match_gate: 0.08
+    match_min_inliers: 40
+    tape_ratio: 1.5             # 행 바닥 밝기의 몇 배 이상이면 테이프 (검은 매트 위 밝은 테이프)
+    tape_abs_min: 60.0         # 절대 밝기 하한 (max(R,G,B))
+    floor_percentile: 30.0     # 행(거리)별 바닥 밝기 분위 [%]
+    line_fill: 0.6             # 가로선: 중앙 띠 테이프 비율
+    # ── 시작선다움 (작업 19: 옆 치우침에 강인). 작업 5 의 'ymin≤−0.20 && ymax≥+0.20' 이 대회 현수막 트랙에서
+    #    차가 옆으로 치우쳐 띠가 비대칭(−0.28~+0.20)일 때 시작선을 못 잡아 fallback 이 한 칸 어긋나게 앵커했다. ──
+    start_span_min: 0.33        # 시작선 띠 ymax−ymin 가 이 이상 [m] (옆 치우침 ±0.15 에서도 fit 창에 ~0.34 보임)
+    start_center_half: 0.05     # 띠가 차 중앙 ±이 안을 덮어야 (칸 세로선·옆선 배제) [m]
+    start_fill_min: 0.6         # 중앙 띠 채움률 하한
+    clear_before_max: 0.05      # 가로선 바로 앞(차 쪽) 테이프 비율이 이 미만이어야 시작선 (횡단보도 선은 앞에 줄무늬·글자)
+    vision_budget_xy: 0.10      # 초기화 뒤 영상 보정 총량 상한 [m] (선 근처 가짜 흰 점에 끌려가지 않게)
+    vision_budget_yaw: 0.10     # [rad]
+    # ── 방향별 정보량 게이팅 (작업 18, 분석 corridor_x_1112): 그 축 정보량이 낮으면 보정을 줄인다 ──
+    # 회랑 후반엔 가로선만 보여 x 정보량(info_x)이 바닥(5~17)인데 가장자리 몇 점이 x 를 서쪽으로 −10 cm 까지 과보정했다.
+    # info_x ≥ full 이면 x 보정 그대로, ≤ zero 이면 0, 사이 선형. (MapMatcher info 를 그대로 씀)
+    # y·yaw 는 정보량이 대개 충분해 기본 꺼짐(full=zero=0 → 항상 가중 1). 필요하면 문턱을 올려 켤 수 있음.
+    vision_info_full_x: 40.0
+    vision_info_zero_x: 15.0
+    vision_info_full_y: 0.0     # 0 이면 y 게이팅 꺼짐
+    vision_info_zero_y: 0.0
+    vision_info_full_yaw: 0.0   # 0 이면 yaw 게이팅 꺼짐
+    vision_info_zero_yaw: 0.0
+    consec_window: 1.5          # 연속 판정(reanchor·near·fallback) 후보를 모으는 시간 [s]. 처리율이 (consec−1)/창
+                                # 이상이어야 확정 (consec 3 → 1.33 Hz). 후보가 못 된 프레임이 끼면 연속이 끊김
+    reanchor_tol: 0.30          # 회전 전, 도면 시작선과 이만큼 다른 곳에서 앞이 빈 가로선이 보이면 다시 초기화 [m]
+    reanchor_consec: 3          # 재초기화: 연속 이만큼 프레임의 도면 선 위치가 일치해야 (색 무관 검출 과민 방지)
+    reanchor_agree: 0.03        # 연속 프레임 선 위치가 서로 이 안이면 일치 [m]
+    reanchor_before_start: true # est.x < 0 (시작선 지나기 전)에서만 재초기화
+    # ── 가까운 거리에서 시작선 다시 확정 (작업 16: 남은 pitch 오차 영향 줄이기) ──
+    # pitch 오차는 거리에 비례: 1°당 0.95 m 에서 9.5 cm, 0.62 m 에서 4.8 cm. 처음 확정은 멀리서(≤anchor_x_max)
+    # 되므로, 선이 가까운 창(anchor_near_max) 안으로 들어오면 그 안에서 다시 확정해 오차 지렛대를 줄인다.
+    # 카메라가 보는 가장 가까운 바닥은 공장 pitch 6.5 에서 약 0.58 m 라, 실제 near 창은 ~0.60~0.72 m 다.
+    anchor_near_max: 0.72       # 시작선이 이 안으로 오면 near 재확정 시작 [m]
+    anchor_near_min: 0.55       # 이보다 가까우면(영상 아래끝 ~0.58) 검출 불안정 → near 후보에서 제외 [m]
+    anchor_near_consec: 2       # near 재확정: 연속 이만큼 프레임 일치 (처리율 2.5 Hz·0.2~0.35 m/s 에서도 성립하게 낮춤)
+    anchor_near_agree: 0.04     # near 후보 x 가 (odom 전진 보정 뒤) 서로 이 안이면 일치 [m]
+    image_topic: "/camera/color/image_raw"
+    image_compressed: false     # true 면 image_topic + "/compressed" 를 디코딩
+    camera_info_topic: "/camera/color/camera_info"
+    # 카메라 장착값·pitch·내부값: ar_bringup/config/vehicle.yaml (모든 노드 공통, #28. 주차 실측 cam_x 0.255 가 기준)
+
+    # ── 라이다 앞 막힘 (장착값: yunyunsung_LiDER ar_lidar/config/lidar_points.yaml, 카메라 BEV 정합) ──
+    # TODO(#28·#29) 라이다 장착값은 실차 주행 후 튜닝해야 한다. lidar_points.yaml 과 같은 값이어야 하니 고칠 때 두 곳 다 고친다.
+    guard_enabled: true
+    scan_topic: "/scan"
+    lidar_x: 0.198              # 뒷축 중앙 → 라이다 회전축 [m]
+    lidar_y: 0.0
+    lidar_yaw_deg: -2.0
+    guard_stop_gap: 0.10        # 앞범퍼 앞 이 거리 안(차 폭 + 양옆 여유)에 점 2개 이상이면 막힘 [m]
+    guard_side_margin: 0.03
+    guard_min_points: 2
+    guard_near_goal: 0.15       # 남은 거리 이 안에서 막히면 그 자리에 주차 완료, 밖이면 실패(정지) [m]
+
+    # ── 안전 ──
+    anchor_x_offset: 0.08       # 시작선·칸 선으로 위치를 잡을 때 x 에 더함 [m]. 11-17 bag: 회랑에서 x 추정이 실제보다 8~10 cm 뒤
+    fallback_x: -0.30           # 시작선을 못 봤을 때 진입 순간 뒷축 x 가정 (±0.25 m 안에서 칸 선으로 찾음)
+    # 칸 선 대체(fallback) 위치 확정 게이트 (작업 12 4-D 오검출 수정, 보고서 분석/bag_1111_evening/).
+    # 시작선을 아직 has_line 으로 못 본 저각·원거리 프레임에서 먼 흰 표식을 칸 세로선으로 오정합해
+    # x=−0.05 에 잘못 초기화했다(진짜 −0.9). 시작선 재초기화와 같은 수준의 조건을 건다:
+    #   ① 연속 프레임의 fallback x 가 서로 가까워야(fallback_consec·fallback_agree),
+    #   ② odom 진행 거리와 모순 없어야(새 프레임 사이 x 변화 − odom 전진량 ≤ fallback_odom_tol).
+    fallback_consec: 3          # 연속 이만큼 프레임의 fallback x 가 일치해야 확정
+    fallback_agree: 0.05        # 연속 프레임 fallback x 가 서로 이 안이면 일치 [m] (odom 전진 보정 뒤)
+    fallback_odom_tol: 0.05     # 프레임 사이 fallback x 변화와 odom 전진량 차가 이보다 크면 모순 (버림) [m]
+    fallback_cell_period: 0.52  # 칸 세로선 간격 [m]. fallback 해 ±1·2 칸 떨어진 대안도 확인 (작업 19)
+    fallback_ambig_ratio: 0.8   # 대안 칸 inliers 가 최선의 이 비율 이상이면 '비슷'으로 보고 사전값에 가까운 칸을 택함
+    search_dist: 2.0            # 진입 후 이 거리 안에 기준을 못 찾으면 정지(실패). 11-16 1.2 → 2.0: 미리 시작으로 구간선
+                                #   약 0.5 m 앞에서 켜져 선 뒤 찾을 거리가 0.7 m 뿐이었다 (16:12·16:27 '시작선도 칸 선도 못 찾음' 실패)
+    max_lat_error: 0.18         # 경로에서 이보다 벗어나면 정지(실패)
+    timeout: 40.0
+
+    odom_topic: "/odom"
+    imu_topic: "/imu"

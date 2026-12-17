@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ar_bringup</name>
+  <version>0.1.0</version>
+  <description>Autorace2026 launch 파일, 파라미터 YAML, 가짜 시험 도구</description>
+  <maintainer email="maintainer@example.com">문영</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>  <!-- ar_ready: /limo/reset_odom (Trigger). limo_msgs 는 ~/wego_ws 에 있어 없으면 구동부 모드 확인만 건너뜀 -->
+  <exec_depend>ackermann_msgs</exec_depend>
+  <exec_depend>ar_msgs</exec_depend>
+  <exec_depend>ar_mission_manager</exec_depend>
+  <exec_depend>ar_cmd_switch</exec_depend>
+  <exec_depend>ar_mission_template</exec_depend>
+  <exec_depend>ar_lane_planner</exec_depend>
+  <exec_depend>ar_lane_follower</exec_depend>
+  <exec_depend>ar_lidar</exec_depend>
+  <exec_depend>ar_plan_switch</exec_depend>
+  <exec_depend>ar_slow_zone</exec_depend>
+  <exec_depend>ar_start_line</exec_depend>
+  <!-- 미션 패키지(ar_pedestrian·ar_parking·ar_cones·ar_static_obstacle·ar_traffic_light)는 각자 exec_depend ar_bringup 이라
+       여기 적으면 순환이 된다. autorace.launch.py 가 실행 때 찾는다 -->
+  <exec_depend>ydlidar_ros2_driver</exec_depend>  <!-- lidar_calib.launch.py. 이 저장소가 아니라 ~/wego_ws 에 있다 -->
+  <!-- autorace_control(차선 추종)은 아직 main에 없어서 의존성으로 넣지 않음. use_lane_follower:=true 일 때만 사용 -->
+
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>launch_testing_ros</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

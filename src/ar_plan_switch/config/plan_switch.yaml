@@ -1,0 +1,14 @@
+# ar_plan_switch 설정. 미션 번호마다 control 이 따라갈 경로의 출처
+#                0       1 traffic_light 2 fork  3 pedestrian 4 parking 5 bump  6 slow_guide 7 three_lane 8 cones
+# "lane" = 차선 경로 (ar_lane_planner /ar/lane/path), 그 밖의 이름 = 그 미션 노드가 /ar/plan/<이름> 으로 내는 경로.
+# 지금은 전부 lane: 미션 노드가 아직 경로로 옮겨 오지 않았다 (명령은 ar_cmd_switch 가 고름). 미션 하나를 옮길 때
+# 같은 커밋에서 ① 그 미션의 /ar/cmd/<이름> 발행 제거 ② cmd_switch 모드 LANE ③ 아래 표의 출처를 그 이름으로
+# ④ ar_lane_follower config 의 profiles 에 그 이름과 실차 값을 넣는다 (빠지면 control 이 미션 경로를 버리고, 이 노드는
+#    차선 경로를 끊어서 차가 선다).
+plan_switch:
+  ros__parameters:
+    sources: ["lane", "lane", "lane", "lane", "lane", "lane", "lane", "lane", "lane"]
+    grace: 0.3                          # 미션 경로 출처로 들어간 뒤 첫 미션 경로가 올 때까지 차선 경로를 넘기는 시간 [s]
+    lane_topic: "/ar/lane/path"         # 입력: ar_msgs/LanePath
+    mission_topic_prefix: "/ar/plan/"   # 입력: 미션 경로 = 이 접두사 + 이름 (ar_msgs/PlanPath)
+    output_topic: "/ar/plan/path"       # 출력: control(ar_lane_follower input_mode plan_path)

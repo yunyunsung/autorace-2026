@@ -1,0 +1,18 @@
+# 미션 공통 조향 (ar_path_tracker) 기본값. 미션 노드 YAML 에 path_tracker.<이름> 으로 복사해 덮어쓴다.
+# 실행 중 변경: ros2 param set /<노드> path_tracker.<이름> <값>
+/**:
+  ros__parameters:
+    path_tracker:
+      speed: 0.4            # 기본 주행 속도 [m/s] (경로마다 따로 줄 수 있음, 주차 후진 등)
+      # Ld·k_gain·steer_scale 은 차선 추종 v_max 0.40 실차 튜닝값 (ar_lane_follower/config/lane_follower.yaml 주석)
+      lookahead: 0.80       # 전방주시 [m] (차선 추종 Ld_min 0.80)
+      k_gain: 2.9           # 조향 이득 κ = k_gain·2y/Ld². 덜 꺾으면 ↑, 좌우로 흔들리면 ↓
+      wheelbase: 0.20       # [m] limo_base 드라이버 값
+      steer_scale: 1.4      # 차로 보내는 조향각 배율 (시험용. 차선 추종은 지금 1.3)
+      steer_max: 0.50       # 조향각 한계 [rad]
+      steer_rate: 1.6       # 조향각 변화율 한계 [rad/s]
+      a_max: 0.6            # 가속 [m/s²]
+      d_max: 1.5            # 감속 [m/s²]
+      goal_decel: 0.5       # 경로 끝 정지용 감속 [m/s²] (0.4m/s → 16cm 앞부터 줄임)
+      goal_tol: 0.03        # 경로 끝 도착 판정 [m]
+      path_timeout: 0.5     # 계속 갱신되는 경로(stop_at_end=false)가 이 시간 [s] 넘게 안 오면 정지

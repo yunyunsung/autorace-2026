@@ -1,0 +1,113 @@
+# 실차 차선 주행 bag 에서 ar_start_line 이 알린 흰 선 (이슈 #19 3번, 2026-11-15 로봇에서 재생·프레임 확인)
+#   원자료: 로봇 ~/ar_calib/i19_bag_1115/, Mac ~/Documents/autorace2026/분석/i19_m1window_1115/robot_보고서.md
+#   bag: 11-09 23:41~23:43 (1·2·3), 11-12 00:57~01:09 (sibal 복구본에서 자른 run). 미션 없이 차선 주행만 했다.
+#
+# s: 알림 순간 bag 처음부터 쌓인 odom 경로 길이 [m] (ar_start_line 로그의 s_odom)
+# shift: 체커기 선에서 출발한 것처럼 s 에 더하는 값. 체커기 출발 5개(1109 1·2·3, run00·01)는 0.
+#   run17·19 는 체커기보다 앞에서, run18 은 주차 구역(뒤)에서 출발했다. 모든 선을 한 비율로 맞춘 오프셋 b 의 차이로 정함
+#   (체커기 출발 5개 평균 b 0.19 − 그 run 의 b). 0 보다 작아지는 알림은 버린다.
+# end: 재생을 끝낼 odom 거리 [m] (shift 전). run19 는 M1 뒤 차선을 벗어나 거기서 끊는다.
+# what:
+#   M5_start     ◇ 앞 흰 선 (M5 방지턱 시작선)
+#   M3_stop      M3 횡단보도 정지선
+#   crosswalk_far 횡단보도 건너편 선 (도면 미션 선 아님)
+#   cones_end    왼쪽 직선의 두 번째 흰 선 = 라바콘 구간 끝 (시작선은 커브 직후라 비스듬해 검출 안 됨)
+#   M1_start     ◇ 앞 흰 선 (M1 신호등 시작선)
+#   M1_stop      M1 횡단보도 정지선
+#   M4_start     주차 구간선
+#   unknown      커브 중 같은 선을 두 번 잡은 것으로 보이는 알림 (run18)
+# M6 시작선·M8 시작선(커브 직후)과 M7·M2 입구(흰 선 없음)는 9개 모두 알림이 없다.
+runs:
+  - name: bag1_1109
+    shift: 0.0
+    end: 30.42
+    lines:
+      - {s: 1.618, what: M5_start}
+      - {s: 10.991, what: M3_stop}
+      - {s: 11.537, what: crosswalk_far}
+      - {s: 23.059, what: cones_end}
+      - {s: 24.827, what: M1_start}
+      - {s: 25.750, what: M1_stop}
+      - {s: 26.298, what: crosswalk_far}
+      - {s: 28.139, what: M4_start}
+  - name: bag2_1109
+    shift: 0.0
+    end: 30.51
+    lines:
+      - {s: 1.602, what: M5_start}
+      - {s: 11.025, what: M3_stop}
+      - {s: 11.551, what: crosswalk_far}
+      - {s: 23.099, what: cones_end}
+      - {s: 24.890, what: M1_start}
+      - {s: 25.814, what: M1_stop}
+      - {s: 26.363, what: crosswalk_far}
+      - {s: 28.206, what: M4_start}
+  - name: bag3_1109
+    shift: 0.0
+    end: 30.72
+    lines:
+      - {s: 1.456, what: M5_start}
+      - {s: 10.922, what: M3_stop}
+      - {s: 11.447, what: crosswalk_far}
+      - {s: 23.200, what: cones_end}
+      - {s: 25.075, what: M1_start}
+      - {s: 26.002, what: M1_stop}
+      - {s: 26.549, what: crosswalk_far}
+      - {s: 28.390, what: M4_start}
+  - name: run00_1112   # 라바콘 끝 선은 1.0배속에서 본 횟수 2 (기준 3) 라 알림 없음
+    shift: 0.0
+    end: 30.30
+    lines:
+      - {s: 1.580, what: M5_start}
+      - {s: 11.004, what: M3_stop}
+      - {s: 11.550, what: crosswalk_far}
+      - {s: 24.978, what: M1_start}
+      - {s: 25.860, what: M1_stop}
+      - {s: 26.409, what: crosswalk_far}
+      - {s: 28.253, what: M4_start}
+  - name: run01_1112   # 라바콘 끝 선 알림 없음 (run00 과 같은 이유)
+    shift: 0.0
+    end: 29.96
+    lines:
+      - {s: 1.625, what: M5_start}
+      - {s: 11.004, what: M3_stop}
+      - {s: 11.521, what: crosswalk_far}
+      - {s: 24.812, what: M1_start}
+      - {s: 25.692, what: M1_stop}
+      - {s: 26.219, what: crosswalk_far}
+      - {s: 28.033, what: M4_start}
+  - name: run17_1112   # 체커기보다 약 1 m 앞(◇ 직전) 출발: M5 선은 카메라에 안 들어와 알림 없음
+    shift: 0.91
+    end: 28.92
+    lines:
+      - {s: 9.752, what: M3_stop}
+      - {s: 10.275, what: crosswalk_far}
+      - {s: 22.242, what: cones_end}
+      - {s: 24.126, what: M1_start}
+      - {s: 25.010, what: M1_stop}
+      - {s: 25.537, what: crosswalk_far}
+      - {s: 27.375, what: M4_start}
+  - name: run18_1112   # 주차 구역 출발, 두 바퀴째 앞부분까지
+    shift: -5.29
+    end: 38.42
+    lines:
+      - {s: 6.637, what: unknown}
+      - {s: 7.058, what: M5_start}
+      - {s: 16.429, what: M3_stop}
+      - {s: 16.953, what: crosswalk_far}
+      - {s: 28.433, what: cones_end}
+      - {s: 30.256, what: M1_start}
+      - {s: 31.148, what: M1_stop}
+      - {s: 31.671, what: crosswalk_far}
+      - {s: 33.089, what: M4_start}
+      - {s: 35.331, what: M5_start}   # 두 바퀴째
+  - name: run19_1112   # M5 와 M6 사이에서 출발 (M5 알림 없음), M1 뒤 차선 이탈
+    shift: 3.08
+    end: 24.40
+    lines:
+      - {s: 7.673, what: M3_stop}
+      - {s: 8.170, what: crosswalk_far}
+      - {s: 19.916, what: cones_end}
+      - {s: 21.979, what: M1_start}
+      - {s: 22.858, what: M1_stop}
+      - {s: 23.407, what: crosswalk_far}

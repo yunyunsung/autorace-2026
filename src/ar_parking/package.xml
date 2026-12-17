@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ar_parking</name>
+  <version>0.1.0</version>
+  <description>미션 4 T자 주차: 시작선 초기화 + 칸 흰 선 정합으로 경로 추종해 1행 2열에 전면 주차</description>
+  <maintainer email="maintainer@example.com">최준수</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>ackermann_msgs</depend>
+  <depend>ar_msgs</depend>
+  <depend>ar_motion_calib</depend>
+  <depend>ar_ground_vision</depend>
+  <depend>libopencv-dev</depend>
+
+  <exec_depend>ar_bringup</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

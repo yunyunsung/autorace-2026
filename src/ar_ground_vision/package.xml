@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ar_ground_vision</name>
+  <version>0.1.0</version>
+  <description>바닥 영상 공용 로직: 카메라 바닥 투영, HybridNets 마스크 → 바닥 격자 → 가로 띠, 횡단보도 정지선 추적 (ROS 없음)</description>
+  <maintainer email="maintainer@example.com">최준수</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

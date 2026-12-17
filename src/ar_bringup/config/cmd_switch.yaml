@@ -1,0 +1,15 @@
+# ar_cmd_switch 설정. 배열은 모두 9개, 인덱스 = 미션 번호 (0 = 미션 구간 밖)
+#                0       1 traffic_light        2 fork     3 pedestrian           4 parking  5 bump            6 slow_guide      7 three_lane  8 cones
+cmd_switch:
+  ros__parameters:
+    rate_hz: 50.0
+    state_timeout: 0.5
+    stale_timeout: 0.3
+    handoff_time: 0.3
+    output_topic: /limo/ack_cmd
+    lane_topic: /ar/cmd/lane
+    mission_names: ["", "traffic_light", "fork", "pedestrian", "parking", "bump", "slow_guide", "three_lane", "cones"]
+    # 2 fork = LANE: 미션 7 이 표지판 방향 차선으로 섬 앞까지 데려다 놓고, 갈림길은 평소 차선 주행으로 (2026-11-14)
+    modes: ["LANE", "LANE_MISSION_SPEED", "LANE", "LANE_MISSION_SPEED", "MISSION", "LANE_SPEED_CAP", "LANE_SPEED_CAP", "MISSION", "MISSION"]
+    speed_caps: [0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.2, 0.0, 0.0]
+    on_stale: ["stop", "stop", "stop", "stop", "stop", "stop", "stop", "stop", "stop"]

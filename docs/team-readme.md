@@ -13,7 +13,7 @@ WeGo-Robotics × 국민대학교 **Autorace 2026** LIMO 자율주행 대회 준�
 
 ## 대회 한눈에 보기
 
-10m × 6m 트랙을 **시계방향으로 한 바퀴** 돌며 미션 8개를 순서대로 수행합니다. (기준: [`docs/Autorace2026_규정집_v3.pdf`](docs/Autorace2026_규정집_v3.pdf), 11/12 v3)
+10m × 6m 트랙을 **시계방향으로 한 바퀴** 돌며 미션 8개를 순서대로 수행합니다. (기준: [`docs/Autorace2026_규정집_v3.pdf`](Autorace2026_규정집_v3.pdf), 11/12 v3)
 
 | 주행 순서 | 미션 | 배점 | 핵심 판정 |
 |:---:|---|:---:|---|
@@ -54,7 +54,7 @@ flowchart LR
 3. **미션 동작** : 각 미션 노드는 자기 미션일 때만 명령(또는 속도 제한)을 내고, 끝나면 `done`을 보냅니다.
 4. **최종 제어** : `ar_cmd_switch`가 미션별 모드에 따라 명령 **하나**만 `/limo/ack_cmd`로 보냅니다. 감속은 즉시, 조향은 부드럽게 바꾸고, 입력이 끊기면 멈춥니다.
 
-설계 문서: [`docs/superpowers/specs/2026-11-09-mission-manager-foundation-design.md`](docs/superpowers/specs/2026-11-09-mission-manager-foundation-design.md)
+설계 문서: [`docs/superpowers/specs/2026-11-09-mission-manager-foundation-design.md`](superpowers/specs/2026-11-09-mission-manager-foundation-design.md)
 
 ---
 
@@ -64,29 +64,29 @@ flowchart LR
 
 | 패키지 | 기능 요약 |
 |---|---|
-| [**`ar_msgs`**](src/ar_msgs) | 공용 메시지 (`MissionState`, `LanePath`, `BevGrid`, `LaneFollowerStatus`) |
-| [**`ar_mission_manager`**](src/ar_mission_manager) | 미션 순서 진행 (진입·종료·재출발), 상태 방송 |
-| [**`ar_cmd_switch`**](src/ar_cmd_switch) | 미션별 명령 선택, 안전 정지, `/limo/ack_cmd` 단일 발행 (전환 기간, 미션이 다 경로로 옮겨 오면 은퇴) |
-| [**`ar_mission_template`**](src/ar_mission_template) | 새 미션 노드를 만들 때 복사하는 뼈대 |
-| [**`ar_motion_calib`**](src/ar_motion_calib) | 저속 회전반경·정지거리·주차 회전 측정 도구, 구간 odom (`SegmentOdom`) |
-| [**`ar_ground_vision`**](src/ar_ground_vision) | 바닥 영상 공용 로직: 카메라 바닥 투영, 마스크 → 바닥 격자 → 가로 띠, 횡단보도 정지선 추적 (주차·M3·M1) |
-| [**`ar_parking`**](src/ar_parking) | 미션 4 T자 주차: 시작선 초기화 + 칸 흰 선 정합으로 경로 추종, 1행 2열 전면 주차 |
-| [**`ar_plan_switch`**](src/ar_plan_switch) | plan switch: 미션 번호마다 따라갈 경로(차선/미션 경로)를 골라 `/ar/plan/path` → control |
-| [**`ar_slow_zone`**](src/ar_slow_zone) | 미션 5·6 주행 중이면 `/ar/control/slow` |
-| [**`ar_start_line`**](src/ar_start_line) | 흰 시작선 알림: 흰 가로선 마스크 → 앞바퀴가 선에 닿으면 `/ar/perception/start_line` (미션 진입·거리 보정) |
-| [**`ar_traffic_light`**](src/ar_traffic_light) | 미션 1 신호등 판정: 검출(몸체·불빛) → 최근 0.5 s 창으로 GO 확정·해제, 정지선(ar_pedestrian 노드)에 선 뒤 GO 면 출발 |
-| [**`ar_pedestrian`**](src/ar_pedestrian) | 미션 3 보행자 정지: 흰 가로선 마스크로 횡단보도 정지선을 잡아 앞바퀴 ±5 cm 정지, 3.5 s 대기 뒤 출발 → `/ar/speed_limit/pedestrian` |
-| [**`ar_bringup`**](src/ar_bringup) | 전체 실행 launch, 설정 YAML, 가짜 시험 도구 |
-| [**`ar_lane_planner`**](src/ar_lane_planner) | DA 마스크 → BEV → 차로 중심 경로 `/ar/lane/path` |
-| [**`ar_lane_follower`**](src/ar_lane_follower) | **control**: 고른 경로 → 명령 `/ar/cmd/lane`. 차선은 Pure Pursuit + 코너 래치(실차 튜닝), 미션 경로는 미션별 값, `/ar/control/stop·slow`. `RUN_DRIVING` 일 때만 |
-| [**`ar_pose`**](src/ar_pose) | 차선 주행 공용 좌표·포즈 유틸 |
-| [**`ar_lidar`**](src/ar_lidar) | 라이다 `/scan` → base_link 점 `/ar/lidar/points_base` (카메라 BEV 와 같은 좌표), 정합 확인 화면 |
-| [**`ar_path_tracker`**](src/ar_path_tracker) | 미션 공통 조향: 경로(점 목록) → 속도·조향각 (Pure Pursuit, 끝 정지, 후진) |
-| [**`ar_cones`**](src/ar_cones) | 미션 8 라바콘 협로: 라이다 점 → 좌우 콘 줄 사이 중심선 → `ar_path_tracker` → `/ar/cmd/cones` |
-| [**`ar_static_obstacle`**](src/ar_static_obstacle) | 미션 7 정적 장애물 회피 (3차선): 라이다 장애물 → 차선 점유 → 차선 변경 → `/ar/cmd/three_lane` |
-| [**`ar_fork_sign`**](src/ar_fork_sign) | 갈림길 A/B 표지판 확인: M7 동안 표지판류 후보를 원본에서 잘라 분류기(A/B/없음)로 확인 → `/ar/perception/fork_signs` (M7 입력) |
+| [**`ar_msgs`**](../src/ar_msgs) | 공용 메시지 (`MissionState`, `LanePath`, `BevGrid`, `LaneFollowerStatus`) |
+| [**`ar_mission_manager`**](../src/ar_mission_manager) | 미션 순서 진행 (진입·종료·재출발), 상태 방송 |
+| [**`ar_cmd_switch`**](../src/ar_cmd_switch) | 미션별 명령 선택, 안전 정지, `/limo/ack_cmd` 단일 발행 (전환 기간, 미션이 다 경로로 옮겨 오면 은퇴) |
+| [**`ar_mission_template`**](../src/ar_mission_template) | 새 미션 노드를 만들 때 복사하는 뼈대 |
+| [**`ar_motion_calib`**](../src/ar_motion_calib) | 저속 회전반경·정지거리·주차 회전 측정 도구, 구간 odom (`SegmentOdom`) |
+| [**`ar_ground_vision`**](../src/ar_ground_vision) | 바닥 영상 공용 로직: 카메라 바닥 투영, 마스크 → 바닥 격자 → 가로 띠, 횡단보도 정지선 추적 (주차·M3·M1) |
+| [**`ar_parking`**](../src/ar_parking) | 미션 4 T자 주차: 시작선 초기화 + 칸 흰 선 정합으로 경로 추종, 1행 2열 전면 주차 |
+| [**`ar_plan_switch`**](../src/ar_plan_switch) | plan switch: 미션 번호마다 따라갈 경로(차선/미션 경로)를 골라 `/ar/plan/path` → control |
+| [**`ar_slow_zone`**](../src/ar_slow_zone) | 미션 5·6 주행 중이면 `/ar/control/slow` |
+| [**`ar_start_line`**](../src/ar_start_line) | 흰 시작선 알림: 흰 가로선 마스크 → 앞바퀴가 선에 닿으면 `/ar/perception/start_line` (미션 진입·거리 보정) |
+| [**`ar_traffic_light`**](../src/ar_traffic_light) | 미션 1 신호등 판정: 검출(몸체·불빛) → 최근 0.5 s 창으로 GO 확정·해제, 정지선(ar_pedestrian 노드)에 선 뒤 GO 면 출발 |
+| [**`ar_pedestrian`**](../src/ar_pedestrian) | 미션 3 보행자 정지: 흰 가로선 마스크로 횡단보도 정지선을 잡아 앞바퀴 ±5 cm 정지, 3.5 s 대기 뒤 출발 → `/ar/speed_limit/pedestrian` |
+| [**`ar_bringup`**](../src/ar_bringup) | 전체 실행 launch, 설정 YAML, 가짜 시험 도구 |
+| [**`ar_lane_planner`**](../src/ar_lane_planner) | DA 마스크 → BEV → 차로 중심 경로 `/ar/lane/path` |
+| [**`ar_lane_follower`**](../src/ar_lane_follower) | **control**: 고른 경로 → 명령 `/ar/cmd/lane`. 차선은 Pure Pursuit + 코너 래치(실차 튜닝), 미션 경로는 미션별 값, `/ar/control/stop·slow`. `RUN_DRIVING` 일 때만 |
+| [**`ar_pose`**](../src/ar_pose) | 차선 주행 공용 좌표·포즈 유틸 |
+| [**`ar_lidar`**](../src/ar_lidar) | 라이다 `/scan` → base_link 점 `/ar/lidar/points_base` (카메라 BEV 와 같은 좌표), 정합 확인 화면 |
+| [**`ar_path_tracker`**](../src/ar_path_tracker) | 미션 공통 조향: 경로(점 목록) → 속도·조향각 (Pure Pursuit, 끝 정지, 후진) |
+| [**`ar_cones`**](../src/ar_cones) | 미션 8 라바콘 협로: 라이다 점 → 좌우 콘 줄 사이 중심선 → `ar_path_tracker` → `/ar/cmd/cones` |
+| [**`ar_static_obstacle`**](../src/ar_static_obstacle) | 미션 7 정적 장애물 회피 (3차선): 라이다 장애물 → 차선 점유 → 차선 변경 → `/ar/cmd/three_lane` |
+| [**`ar_fork_sign`**](../src/ar_fork_sign) | 갈림길 A/B 표지판 확인: M7 동안 표지판류 후보를 원본에서 잘라 분류기(A/B/없음)로 확인 → `/ar/perception/fork_signs` (M7 입력) |
 | `autorace_control` | 옛 Python 차선 추종. 오프라인 도구(`tools/bag_viz.py` 등)와 테스트 기준값 생성에만 쓴다 |
-| [**`ar_lane_perception`**](src/ar_lane_perception) | 인지 (C++, TensorRT FP16): 카메라 → DA·LL·흰 가로선 마스크 `/ar/lane/*_mask`, 객체 검출 `/ar/perception/detections` |
+| [**`ar_lane_perception`**](../src/ar_lane_perception) | 인지 (C++, TensorRT FP16): 카메라 → DA·LL·흰 가로선 마스크 `/ar/lane/*_mask`, 객체 검출 `/ar/perception/detections` |
 
 ---
 
@@ -107,7 +107,7 @@ cd src
 ros2 pkg create --build-type ament_cmake ar_<이름> --dependencies rclcpp ar_msgs
 ```
 
-미션 노드는 [`ar_mission_template`](src/ar_mission_template)을 복사해서 시작합니다.
+미션 노드는 [`ar_mission_template`](../src/ar_mission_template)을 복사해서 시작합니다.
 
 ### 패키지 README에 입출력 적기
 
